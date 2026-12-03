@@ -55,6 +55,15 @@ app.use((req, res, next) => {
   next();
 });
 
+// Evita que o Googlebot/AdSense indexe rotas internas sem conteúdo editorial como "conteúdo de baixo valor"
+app.use((req, res, next) => {
+  const noindexPrefixes = ['/admin', '/professor', '/aluno', '/simulado', '/pesquisa', '/qr', '/api', '/downloads'];
+  if (noindexPrefixes.some(prefix => req.path.startsWith(prefix))) {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  }
+  next();
+});
+
 // Middleware
 app.use(bodyParser.urlencoded({ extended: true, limit: '15mb' }));
 app.use(express.json({ limit: '15mb' }));
