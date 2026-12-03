@@ -57,7 +57,7 @@ app.use((req, res, next) => {
 
 // Evita que o Googlebot/AdSense indexe rotas internas sem conteúdo editorial como "conteúdo de baixo valor"
 app.use((req, res, next) => {
-  const noindexPrefixes = ['/admin', '/professor', '/aluno', '/simulado', '/pesquisa', '/qr', '/api', '/downloads'];
+  const noindexPrefixes = ['/admin', '/professor', '/aluno', '/simulado', '/pesquisa', '/qr', '/api', '/downloads', '/games'];
   if (noindexPrefixes.some(prefix => req.path.startsWith(prefix))) {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   }
