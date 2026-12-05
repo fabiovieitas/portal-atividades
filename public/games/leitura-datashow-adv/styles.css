@@ -1,0 +1,38 @@
+/* styles.css – Leitura Coletiva Avançada */
+/* Layout responsivo e visual mais rico */
+body {
+  margin: 0;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  background: linear-gradient(135deg, #e0f7fa, #e8eaf6);
+  color: #212121;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  padding-top: 2rem;
+}
+header {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+header h1 {font-size: 2rem; color: #0d47a1;}
+main {width: 100%; max-width: 960px;}
+.panel {background: #fff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); padding: 1.5rem; margin-bottom: 1rem;}
+.row {display: flex; align-items: center; gap: .5rem; margin-bottom: .75rem;}
+.row label {min-width: 70px; font-weight: 600;}
+.primary-btn {background:#2962ff; color:#fff; border:none; border-radius:6px; padding:.6rem 1.2rem; cursor:pointer; font-size:1rem; transition:background .2s;}
+.primary-btn:hover {background:#0039cb;}
+#counter {font-size:1.2rem; font-weight:600; margin-bottom:.5rem;}
+.progress-bar {height:8px; background:#e0e0e0; border-radius:4px; overflow:hidden; margin-bottom:1rem;}
+#progress-fill {background:#2962ff; height:100%; width:0%; transition:width .2s;}
+.word-container {display:flex; flex-direction:column; align-items:center; gap:.5rem;}
+.word-img {max-width:180px; max-height:180px; border-radius:8px; object-fit:cover; border:2px solid #e0e0e0;}
+.word-display {font-size:2.5rem; font-weight:700; color:#0d47a1;}
+.hidden {display:none;}
+#summary {text-align:center;}
+#summary-text {font-size:1.2rem; margin:1rem 0;}
+@media (max-width:600px){
+  header h1{font-size:1.6rem;}
+  .word-display{font-size:2rem;}
+}
+

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Leitura Coletiva – Datashow Rapido</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="game-container">
+    <h1 id="title">Leitura Coletiva – Treino de Velocidade</h1>
+      <p id="instructions">Clique em <strong>Iniciar</strong> e o professor verá as palavras em sequência. Cada palavra será falada em voz alta (TTS) e aparecerá por poucos segundos para a turma ler rapidamente.</p>
+    <div class="controls">
+      <label for="theme-select">Tema:</label>
+      <select id="theme-select">
+        <option value="geral">Geral</option>
+        <option value="animais">Animais</option>
+        <option value="frutas">Frutas</option>
+        <option value="cidades">Cidades</option>
+      </select>
+      <label for="speed-range">Velocidade (ms):</label>
+      <input type="range" id="speed-range" min="500" max="4000" step="250" value="2000">
+      <span id="speed-value">2000</span> ms
+    </div>
+    <button id="start-btn" class="option-btn">Iniciar</button>
+    <div id="word-display" class="word-display hidden"></div>
+    <div id="progress">
+      <span id="counter">0/0</span>
+      <div class="progress-bar"><div id="progress-fill"></div></div>
+    </div>
+  </div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
