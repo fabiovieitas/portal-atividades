@@ -1,0 +1,14 @@
+<% if (typeof robotsMeta !== 'undefined' && robotsMeta) { %>
+<meta name="robots" content="<%= robotsMeta %>">
+<% } %>
+<% if (typeof canonical !== 'undefined' && canonical) { %>
+<link rel="canonical" href="<%= canonical %>">
+<% } %>
+<% if (typeof showAds !== 'undefined' && showAds) { %>
+<script>
+  window.adsbygoogle = window.adsbygoogle || [];
+  window.adsbygoogle.push({ tag_for_child_directed_treatment: 1 });
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4730100335805531" crossorigin="anonymous"></script>
+<% } %>
+

@@ -11,7 +11,7 @@
     <link rel="icon" type="image/png" href="/img/robot-icon-512.png">
     <!-- Google AdSense Account & Script -->
     <meta name="google-adsense-account" content="<%= adsensePubId %>">
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=<%= adsensePubId %>" crossorigin="anonymous"></script>
+    <%- include('partials/head_seo_ads') %>
 
     <style>
         body {
@@ -136,9 +136,10 @@
                 Em estrita consonância com o <strong>Artigo 14 da Lei Geral de Proteção de Dados (Lei Federal nº 13.709/2018)</strong> e com a legislação internacional de proteção infantil na internet (COPPA):
             </p>
             <ul>
-                <li>O tratamento de dados de crianças e adolescentes no portal ocorre exclusivamente no seu <strong>melhor interesse</strong> e para finalidades educacionais.</li>
-                <li>Para a realização de simulados escolares ou personalização de avatares, é solicitado unicamente um prenome/apelido para identificação pedagógica no boletim da turma pelo professor responsável.</li>
-                <li>Esses dados nunca são vendidos, alugados, cedidos ou utilizados para traçar perfis comportamentais de consumo infantil.</li>
+                <li>O tratamento de dados de crianças e adolescentes no portal ocorre exclusivamente no seu <strong>melhor interesse</strong>, mediante consentimento específico do responsável legal ou da instituição de ensino vinculada (art. 14, § 1º da LGPD).</li>
+                <li><strong>Dados coletados na Área do Aluno (<code>/aluno</code>):</strong> coletamos apenas o primeiro nome ou apelido escolar, turma/escola selecionada, PIN de acesso definido pelo professor, pontuação/medalhas pedagógicas e escolhas visuais do avatar. Não coletamos CPF, e-mail, telefone ou localização precisa de estudantes.</li>
+                <li><strong>Prazo de retenção e exclusão:</strong> os registros de atividades e simulados ficam armazenados apenas durante o ano letivo vigente (máximo de 12 meses), sendo anonimizados ou excluídos ao término do período ou imediatamente mediante solicitação do responsável ou do professor pelo canal de contato.</li>
+                <li>Esses dados nunca são vendidos, alugados, cedidos ou utilizados para traçar perfis comportamentais de consumo infantil ou anúncios personalizados.</li>
             </ul>
 
             <h2>2. Anúncios Publicitários e Diretrizes do Google AdSense</h2>

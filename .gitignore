@@ -1,9 +1,15 @@
 node_modules/
 .env
+.env*
 database.db
+*.db
 *.log
 .DS_Store
 scratch/
 __pycache__/
 *.pyc
 *.pdf
+simulado_backup_*.json
+backups_historicos/
+backups_por_turma/
+pesquisa_bot/

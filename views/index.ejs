@@ -6,13 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Google AdSense Official Script & Account Verification -->
     <meta name="google-adsense-account" content="<%= (typeof adsensePubId !== 'undefined' && adsensePubId) ? adsensePubId : 'ca-pub-4730100335805531' %>">
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=<%= (typeof adsensePubId !== 'undefined' && adsensePubId) ? adsensePubId : 'ca-pub-4730100335805531' %>" crossorigin="anonymous"></script>
+    <%- include('partials/head_seo_ads') %>
     <title>Portal Lab Kids — Jogos Educativos, Brincadeiras Infantis & Atividades BNCC</title>
     <meta name="description" content="Portal de jogos educativos, brincadeiras pedagógicas interativas e atividades curriculares alinhadas à BNCC. Games de matemática, alfabetização, desafios lógicos e simulados para crianças e escolas.">
     <meta name="keywords" content="jogos educativos, games infantis, brincadeiras pedagógicas, jogos de matemática, jogos de alfabetização, atividades escolares, BNCC, jogos online educativos, games pedagógicos, educação infantil, ensino fundamental, lab kids, prof fabio vieitas">
     <meta name="author" content="Professor Fábio Vieitas Marques">
-    <link rel="canonical" href="https://labkids.online/">
-
+    
     <!-- Google Search Console Verification (Item 16) -->
     <meta name="google-site-verification" content="d940c8f24041eae9">
     <meta name="google-site-verification" content="googled940c8f24041eae9.html">
@@ -606,21 +605,12 @@
                     });
                 %>
                 <% if (showcaseList && showcaseList.length > 0) { %>
-                    <% showcaseList.forEach(act => { %>
-                        <a href="/atividade/<%= act.id %>" class="showcase-item" onclick="handleActivityLaunch(event, <%= act.id %>, '<%= act.activity_url || '' %>')">
-                            <div class="showcase-icon-box">
-                                <img src="<%= act.icon_url || '/img/default-icon.png' %>" alt="<%= act.title %>" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3662/3662817.png'">
-                            </div>
-                            <div class="showcase-info">
-                                <strong class="showcase-title"><%= act.title %></strong>
-                                <span class="showcase-tag"><%= act.category || 'Jogo Educativo' %> • <%= act.level || '1º ao 5º' %></span>
-                                <span class="showcase-play-btn">JOGAR AGORA 🎮</span>
-                            </div>
-                        </a>
-                    <% }); %>
-                    <!-- Repetição para Loop Infinito Contínuo -->
-                    <% showcaseList.forEach(act => { %>
-                        <a href="/atividade/<%= act.id %>" class="showcase-item" onclick="handleActivityLaunch(event, <%= act.id %>, '<%= act.activity_url || '' %>')">
+                    <% showcaseList.forEach(act => {
+                        const showcaseUrl = (act.activity_url && act.activity_url.startsWith('/'))
+                            ? act.activity_url
+                            : ('/atividade/' + act.id);
+                    %>
+                        <a href="<%= showcaseUrl %>" class="showcase-item" onclick="handleActivityLaunch(event, <%= act.id %>, '<%= act.activity_url || '' %>')">
                             <div class="showcase-icon-box">
                                 <img src="<%= act.icon_url || '/img/default-icon.png' %>" alt="<%= act.title %>" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3662/3662817.png'">
                             </div>
@@ -665,6 +655,47 @@
     </header>
 
     <main class="container">
+                <!-- 1. PRIORIDADE EDITORIAL: BLOG PEDAGÓGICO & GUIAS PRÁTICOS DA BNCC -->
+                <% if (typeof news !== 'undefined' && news && news.length > 0) { %>
+                <section class="home-blog-section" id="artigos" style="margin-top: 10px;">
+                    <div class="home-section-header">
+                        <span class="home-section-badge">📘 FORMAÇÃO DOCENTE & PRÁTICAS DIDÁTICAS</span>
+                        <h2 class="home-section-title">Artigos Pedagógicos & Guias BNCC em Destaque</h2>
+                        <p class="home-section-subtitle">
+                            Artigos aprofundados, sequências didáticas e mediações pedagógicas elaboradas por educadores para transformar o uso de tecnologias em sala de aula.
+                        </p>
+                    </div>
+
+                    <div class="home-blog-grid">
+                        <% news.forEach(art => { %>
+                            <a href="/noticia/<%= art.id %>" class="home-blog-card">
+                                <img src="<%= art.image_url || 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&q=80&w=800' %>" 
+                                     alt="<%= art.title %>" 
+                                     class="home-blog-card-img" 
+                                     onerror="this.src='https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&q=80&w=800'">
+                                <div class="home-blog-card-body">
+                                    <span class="home-blog-card-category"><%= art.category || 'Pedagogia Digital' %></span>
+                                    <h3 class="home-blog-card-title"><%= art.title %></h3>
+                                    <p class="home-blog-card-summary">
+                                        <%= art.summary || 'Guia pedagógico estruturado com habilidades BNCC, metodologia ativa e práticas para sala de aula.' %>
+                                    </p>
+                                    <div class="home-blog-card-footer">
+                                        <span>✍️ <%= art.author || 'Prof. Fábio Vieitas' %></span>
+                                        <span class="home-blog-read-btn">Ler Guia 📖</span>
+                                    </div>
+                                </div>
+                            </a>
+                        <% }); %>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 30px;">
+                        <a href="/noticias" style="display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #4f46e5, #4338ca); color: #ffffff; padding: 14px 32px; border-radius: 50px; text-decoration: none; font-weight: 700; font-family: 'Fredoka', sans-serif; font-size: 1.05rem; box-shadow: 0 10px 25px rgba(79, 70, 229, 0.35); transition: transform 0.2s ease;">
+                            <span>📚</span> Ver Todos os <%= (typeof totalNewsCount !== 'undefined' && totalNewsCount) ? totalNewsCount : news.length %> Artigos e Planos de Aula ➔
+                        </a>
+                    </div>
+                </section>
+                <% } %>
+
                 <% 
             // Fallback robusto: se activePortalSimulados não foi informado ou não é array com itens, exibe todos os 5 anos por padrão
             const portalSims = (typeof activePortalSimulados !== 'undefined' && Array.isArray(activePortalSimulados) && activePortalSimulados.length > 0) 
@@ -963,85 +994,12 @@
                                                     <button onclick="generateQR('<%= activity.id %>', '<%= activity.title %>', '<%= teacher.id %>')" class="btn-qr" title="Gerar QR">📱</button>
                                                 <% } %>
                                             </div>
-                                            <button class="btn-comment-toggle" onclick="toggleComment(<%= activity.id %>)">Deixar Feedback 💬</button>
-                                        </div>
-                                        
-                                        <!-- Comment Form -->
-                                        <div class="comment-form-container glass-panel" id="comment-form-<%= activity.id %>" style="display:none">
-                                            <form onsubmit="submitComment(event, <%= activity.id %>)">
-                                                <div class="avatar-selector">
-                                                    <p>Escolha seu Avatar:</p>
-                                                    <div class="avatar-options">
-                                                        <label><input type="radio" name="avatar" value="🤖" checked><span>🤖</span></label>
-                                                        <label><input type="radio" name="avatar" value="🚀"><span>🚀</span></label>
-                                                        <label><input type="radio" name="avatar" value="👾"><span>👾</span></label>
-                                                        <label><input type="radio" name="avatar" value="⚡"><span>⚡</span></label>
-                                                        <label><input type="radio" name="avatar" value="💻"><span>💻</span></label>
-                                                        <label><input type="radio" name="avatar" value="🌟"><span>🌟</span></label>
-                                                    </div>
-                                                </div>
-                                                <div class="form-row">
-                                                    <input type="text" placeholder="Seu nome" required class="input-name">
-                                                    <input type="text" placeholder="Sua turma (opcional)" class="input-class">
-                                                </div>
-                                                <div class="form-row">
-                                                    <select class="input-school">
-                                                        <option value="">Selecione sua escola (opcional)</option>
-                                                        <option value="E.M. José Giró Faísca">E.M. José Giró Faísca</option>
-                                                        <option value="E.M. Luis Carlos de Lacerda">E.M. Luis Carlos de Lacerda</option>
-                                                        <option value="E.M. Profª Eleonora da Silva Pinto">E.M. Profª Eleonora da Silva Pinto</option>
-                                                        <option value="Outra">Outra</option>
-                                                    </select>
-                                                </div>
-                                                <textarea placeholder="O que achou desta missão?" required class="input-text"></textarea>
-                                                <button type="submit" class="btn-send-comment">Enviar Feedback 🚀</button>
-                                            </form>
+                                            <button type="button" class="btn-comment-toggle" data-activity-id="<%= activity.id %>" data-activity-title="<%= activity.title %>" onclick="openFeedbackModal(this)">Deixar Feedback 💬</button>
                                         </div>
                                     </div>
                                     <% }); %>
                     </div>
                 </section>
-
-                <!-- 2. SEÇÃO NOBRE: BLOG PEDAGÓGICO & GUIAS PRÁTICOS DA BNCC -->
-                <% if (typeof news !== 'undefined' && news && news.length > 0) { %>
-                <section class="home-blog-section" id="artigos">
-                    <div class="home-section-header">
-                        <span class="home-section-badge">📘 FORMAÇÃO DOCENTE & PRÁTICAS DIDÁTICAS</span>
-                        <h2 class="home-section-title">Artigos Pedagógicos & Guias BNCC em Destaque</h2>
-                        <p class="home-section-subtitle">
-                            Artigos aprofundados, sequências didáticas e registros prontos para o diário de classe elaborados por educadores para transformar o uso de tecnologias em sala de aula.
-                        </p>
-                    </div>
-
-                    <div class="home-blog-grid">
-                        <% news.forEach(art => { %>
-                            <a href="/noticia/<%= art.id %>" class="home-blog-card">
-                                <img src="<%= art.image_url || 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&q=80&w=800' %>" 
-                                     alt="<%= art.title %>" 
-                                     class="home-blog-card-img" 
-                                     onerror="this.src='https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&q=80&w=800'">
-                                <div class="home-blog-card-body">
-                                    <span class="home-blog-card-category"><%= art.category || 'Pedagogia Digital' %></span>
-                                    <h3 class="home-blog-card-title"><%= art.title %></h3>
-                                    <p class="home-blog-card-summary">
-                                        <%= art.summary || 'Guia pedagógico estruturado com habilidades BNCC, metodologia ativa e registro para diário escolar.' %>
-                                    </p>
-                                    <div class="home-blog-card-footer">
-                                        <span>✍️ <%= art.author || 'Prof. Fábio Vieitas' %></span>
-                                        <span class="home-blog-read-btn">Ler Guia 📖</span>
-                                    </div>
-                                </div>
-                            </a>
-                        <% }); %>
-                    </div>
-
-                    <div style="text-align: center; margin-top: 30px;">
-                        <a href="/noticias" style="display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #4f46e5, #4338ca); color: #ffffff; padding: 14px 32px; border-radius: 50px; text-decoration: none; font-weight: 700; font-family: 'Fredoka', sans-serif; font-size: 1.05rem; box-shadow: 0 10px 25px rgba(79, 70, 229, 0.35); transition: transform 0.2s ease;">
-                            <span>📚</span> Ver Todos os 26 Artigos e Planos de Aula ➔
-                        </a>
-                    </div>
-                </section>
-                <% } %>
 
                 <!-- 3. SEÇÃO NOBRE: PROPOSTA PEDAGÓGICA, INCLUSÃO E BNCC -->
                 <section class="home-pedagogy-section" id="metodologia">
@@ -1151,19 +1109,37 @@
             });
         });
 
-        function toggleComment(id) {
-            const form = document.getElementById(`comment-form-${id}`);
-            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+        function openFeedbackModal(btn) {
+            const modal = document.getElementById('feedback-modal');
+            const idInput = document.getElementById('feedback-activity-id');
+            const titleEl = document.getElementById('feedback-modal-activity-title');
+            if (!modal || !idInput) return;
+
+            const activityId = btn && btn.dataset ? btn.dataset.activityId : '';
+            const activityTitle = btn && btn.dataset ? btn.dataset.activityTitle : 'esta atividade';
+            idInput.value = activityId;
+            if (titleEl) titleEl.textContent = activityTitle;
+
+            modal.style.display = 'flex';
+            const nameInput = document.getElementById('feedback-student-name');
+            if (nameInput) nameInput.focus();
         }
 
-        async function submitComment(e, activityId) {
+        function closeFeedbackModal() {
+            const modal = document.getElementById('feedback-modal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        async function submitGlobalFeedback(e) {
             e.preventDefault();
             const form = e.target;
-            const student_name = form.querySelector('.input-name').value;
-            const class_name = form.querySelector('.input-class').value;
-            const school_name = form.querySelector('.input-school').value;
-            const comment_text = form.querySelector('.input-text').value;
-            const avatar = form.querySelector('input[name="avatar"]:checked').value;
+            const activityId = document.getElementById('feedback-activity-id').value;
+            const student_name = document.getElementById('feedback-student-name').value;
+            const class_name = document.getElementById('feedback-class-name').value;
+            const school_name = document.getElementById('feedback-school-name').value;
+            const comment_text = document.getElementById('feedback-comment-text').value;
+            const checkedAvatar = form.querySelector('input[name="feedback_avatar"]:checked');
+            const avatar = checkedAvatar ? checkedAvatar.value : '🤖';
 
             try {
                 const response = await fetch('/api/comment', {
@@ -1175,7 +1151,7 @@
                 if (response.ok) {
                     alert('Feedback enviado! Ele aparecerá aqui após a aprovação do professor. 🚀');
                     form.reset();
-                    toggleComment(activityId);
+                    closeFeedbackModal();
                 } else if (response.status === 429) {
                     const data = await response.json();
                     if (data.error === 'flood') {
@@ -1188,9 +1164,6 @@
                 }
             } catch (e) { console.error('Error submitting comment', e); }
         }
-
-        function openBioModal() { document.getElementById('bio-modal').style.display = 'flex'; }
-        function closeBioModal() { document.getElementById('bio-modal').style.display = 'none'; }
 
         async function toggleFavorite(id, btn) {
             console.log('Toggling favorite for activity:', id);
@@ -1234,6 +1207,22 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            // Clona itens da vitrine apenas no navegador para manter loop visual contínuo sem duplicar HTML estático
+            const showcaseContent = document.querySelector('.showcase-content');
+            if (showcaseContent && !showcaseContent.dataset.cloned) {
+                const originalItems = Array.from(showcaseContent.children);
+                if (originalItems.length > 0) {
+                    originalItems.forEach(item => {
+                        const clone = item.cloneNode(true);
+                        clone.setAttribute('aria-hidden', 'true');
+                        clone.setAttribute('tabindex', '-1');
+                        clone.dataset.showcaseClone = 'true';
+                        showcaseContent.appendChild(clone);
+                    });
+                    showcaseContent.dataset.cloned = 'true';
+                }
+            }
+
             loadHallOfFame();
             checkTurboStatus();
 
@@ -1243,11 +1232,15 @@
                     const st = JSON.parse(saved);
                     let cfg = st.avatar_config || {};
                     if (typeof cfg === 'string') { try { cfg = JSON.parse(cfg); } catch(e){} }
-                    const svg = generateAvatarSVG(cfg, 36);
-                    document.getElementById('nav-student-avatar').innerHTML = svg;
-                    document.getElementById('nav-student-name').innerText = st.name;
-                    document.getElementById('nav-student-sub').innerText = `🏆 ${st.points || 0} pts | Ver Perfil`;
-                    document.getElementById('nav-logout-btn').style.display = 'inline-block';
+                    const svg = typeof generateAvatarSVG === 'function' ? generateAvatarSVG(cfg, 36) : '';
+                    const navAvatar = document.getElementById('nav-student-avatar');
+                    const navName = document.getElementById('nav-student-name');
+                    const navSub = document.getElementById('nav-student-sub');
+                    const navLogout = document.getElementById('nav-logout-btn');
+                    if (navAvatar && svg) navAvatar.innerHTML = svg;
+                    if (navName) navName.innerText = st.name;
+                    if (navSub) navSub.innerText = `🏆 ${st.points || 0} pts | Ver Perfil`;
+                    if (navLogout) navLogout.style.display = 'inline-block';
                 } catch(e){}
             }
         });
@@ -1495,51 +1488,6 @@
         </div>
     </section>
 
-    <!-- Bio Modal Retained for Interactive Engagement -->
-    <div id="bio-modal" class="modal" style="display:none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 2000; align-items: center; justify-content: center; padding: 20px;">
-        <div class="modal-content glass-panel" style="max-width: 800px; padding: 50px; position: relative; max-height: 90vh; overflow-y: auto; background: white; color: #1e293b; border-radius: 30px; text-align: center;">
-            <span class="close" onclick="closeBioModal()" style="position: absolute; right: 30px; top: 30px; font-size: 3rem; cursor: pointer; color: #333;">&times;</span>
-            <div style="background: white; border-radius: 20px; padding: 15px; display: inline-block; max-width: 300px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.06);">
-                <img src="/img/logo-prof.png" alt="Logo" style="width: 100%; height: auto; object-fit: contain;">
-            </div>
-            <h2 style="font-size: 2.2rem; color: #1a2a6c;">Fábio Vieitas Marques</h2>
-            <div style="text-align: left; margin-top: 30px; line-height: 1.8; font-size: 1.15rem;">
-                <p><strong>Fábio Vieitas Marques</strong> é formado em Técnico em Informática, licenciado em História, bacharel em Administração e bacharel em Teologia. Possui pós-graduação em Coordenação Pedagógica e Supervisão Escolar e é pós-graduando em Direitos Humanos.</p>
-                <p>Professor da Rede Municipal de Campos dos Goytacazes há 18 anos, atua na área de tecnologias educacionais, desenvolvendo práticas que integram teoria e prática no processo de ensino-aprendizagem, contribuindo para a formação crítica e participativa dos alunos.</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- Banner Flutuante de Consentimento de Cookies (LGPD / Google AdSense) -->
-    <div id="cookie-consent-bar" style="display: none; position: fixed; bottom: 20px; left: 20px; right: 20px; max-width: 860px; margin: 0 auto; background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(14px); border: 1px solid #4f46e5; border-radius: 20px; padding: 18px 24px; z-index: 99999; box-shadow: 0 15px 40px rgba(0,0,0,0.6); color: white; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
-        <div style="display: flex; align-items: center; gap: 14px; max-width: 600px;">
-            <span style="font-size: 2rem;">🍪</span>
-            <p style="margin: 0; font-size: 0.9rem; color: #cbd5e1; line-height: 1.5;">
-                Utilizamos cookies e tecnologias essenciais em conformidade com a <strong>LGPD</strong> e as diretrizes do <strong>Google AdSense</strong> para oferecer navegação segura, salvar avatares e personalizar a experiência pedagógica. Consulte nossa <a href="/privacidade" style="color: #38bdf8; text-decoration: underline; font-weight: 700;">Política de Privacidade</a> e de <a href="/cookies" style="color: #38bdf8; text-decoration: underline; font-weight: 700;">Cookies</a>.
-            </p>
-        </div>
-        <div style="display: flex; gap: 10px; align-items: center;">
-            <button onclick="acceptCookies()" style="background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; padding: 10px 22px; border-radius: 50px; font-weight: 700; font-size: 0.95rem; cursor: pointer; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);">
-                Entendi e Aceito ✓
-            </button>
-        </div>
-    </div>
-
-    <script>
-        function checkCookieConsent() {
-            if (!localStorage.getItem('labkids_cookie_consent')) {
-                const bar = document.getElementById('cookie-consent-bar');
-                if (bar) bar.style.display = 'flex';
-            }
-        }
-        function acceptCookies() {
-            localStorage.setItem('labkids_cookie_consent', 'accepted');
-            const bar = document.getElementById('cookie-consent-bar');
-            if (bar) bar.style.display = 'none';
-        }
-        window.addEventListener('DOMContentLoaded', checkCookieConsent);
-    </script>
-
     <!-- Rodapé Institucional Completo e Confiável -->
     <footer style="background: #090d1a; border-top: 1px solid rgba(255, 255, 255, 0.1); padding: 45px 20px; color: #94a3b8; font-family: 'Outfit', sans-serif;">
         <div class="container" style="max-width: 1000px; margin: 0 auto; text-align: center;">
@@ -1620,7 +1568,7 @@
 
             if (targetSimBtn) {
                 switchSimuladoTab(simMonth, targetSimBtn);
-            }}
+            }
 
             // Busca Inteligente com Sugestões Dinâmicas (Item 19)
             const searchInput = document.getElementById('mainSearchInput');
@@ -1696,6 +1644,18 @@
                         suggDropdown.style.display = 'none';
                     }
                 });
+            }
+
+            const feedbackModal = document.getElementById('feedback-modal');
+            if (feedbackModal) {
+                feedbackModal.addEventListener('click', function(e) {
+                    if (e.target === feedbackModal) closeFeedbackModal();
+                });
+            }
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') closeFeedbackModal();
+            });
+        });
 
         // Filtro Instantâneo por Ano Escolar (1º ao 5º Ano) - Sem recarregar
         function filterByGrade(grade, btn) {
@@ -1742,9 +1702,45 @@
                 }
             }
         }
-            }
-        });
     </script>
+
+    <!-- Modal Global Único de Feedback das Missões -->
+    <div id="feedback-modal" role="dialog" aria-modal="true" aria-labelledby="feedback-modal-title" style="display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(8px); z-index: 99990; align-items: center; justify-content: center; padding: 20px;">
+        <div class="comment-form-container glass-panel" style="max-width: 520px; width: 100%; margin: 0; position: relative; background: #0f172a; border: 2px solid #38bdf8; border-radius: 24px; padding: 28px; box-shadow: 0 25px 60px rgba(0,0,0,0.6); color: #f8fafc;">
+            <button type="button" aria-label="Fechar janela de feedback" onclick="closeFeedbackModal()" style="position: absolute; top: 14px; right: 16px; background: rgba(255,255,255,0.1); border: none; color: #f8fafc; width: 36px; height: 36px; border-radius: 50%; font-size: 1.4rem; cursor: pointer; line-height: 1;">&times;</button>
+            <h3 id="feedback-modal-title" style="margin: 0 0 6px 0; font-family: 'Fredoka', sans-serif; color: #38bdf8; font-size: 1.35rem;">💬 Deixar Feedback</h3>
+            <p id="feedback-modal-activity-title" style="margin: 0 0 18px 0; color: #cbd5e1; font-size: 0.92rem; font-weight: 600;"></p>
+            <form id="global-feedback-form" onsubmit="submitGlobalFeedback(event)">
+                <input type="hidden" id="feedback-activity-id" value="">
+                <div class="avatar-selector">
+                    <p>Escolha seu Avatar:</p>
+                    <div class="avatar-options">
+                        <label><input type="radio" name="feedback_avatar" value="🤖" checked><span>🤖</span></label>
+                        <label><input type="radio" name="feedback_avatar" value="🚀"><span>🚀</span></label>
+                        <label><input type="radio" name="feedback_avatar" value="👾"><span>👾</span></label>
+                        <label><input type="radio" name="feedback_avatar" value="⚡"><span>⚡</span></label>
+                        <label><input type="radio" name="feedback_avatar" value="💻"><span>💻</span></label>
+                        <label><input type="radio" name="feedback_avatar" value="🌟"><span>🌟</span></label>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <input type="text" id="feedback-student-name" placeholder="Seu nome" required class="input-name">
+                    <input type="text" id="feedback-class-name" placeholder="Sua turma (opcional)" class="input-class">
+                </div>
+                <div class="form-row">
+                    <select id="feedback-school-name" class="input-school">
+                        <option value="">Selecione sua escola (opcional)</option>
+                        <option value="E.M. José Giró Faísca">E.M. José Giró Faísca</option>
+                        <option value="E.M. Luis Carlos de Lacerda">E.M. Luis Carlos de Lacerda</option>
+                        <option value="E.M. Profª Eleonora da Silva Pinto">E.M. Profª Eleonora da Silva Pinto</option>
+                        <option value="Outra">Outra</option>
+                    </select>
+                </div>
+                <textarea id="feedback-comment-text" placeholder="O que achou desta missão?" required class="input-text"></textarea>
+                <button type="submit" class="btn-send-comment">Enviar Feedback 🚀</button>
+            </form>
+        </div>
+    </div>
 </body>
 
 </html>

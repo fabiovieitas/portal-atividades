@@ -17,22 +17,11 @@
       <span id="interlude-counter" style="font-size: 2rem; font-weight: 900; color: #ffffff;">3</span>
     </div>
 
-    <!-- Official AdSense Slot -->
-    <div style="background: #ffffff; border-radius: 16px; padding: 10px; margin-bottom: 18px; border: 1.5px solid #cbd5e1; min-height: 120px; display: flex; flex-direction: column; justify-content: center; align-items: center; overflow: hidden;">
-      <span style="font-size: 0.68rem; color: #64748b; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; display: block;">Publicidade / Apoio Educacional</span>
-      <% if (typeof adsensePubId !== 'undefined' && adsensePubId) { %>
-        <ins class="adsbygoogle"
-             style="display:block; width:100%; min-height:90px;"
-             data-ad-client="<%= adsensePubId %>"
-             data-ad-slot="default"
-             data-ad-format="rectangle,horizontal"
-             data-full-width-responsive="true"></ins>
-        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-      <% } else { %>
-        <div style="color: #0f172a; font-weight: 800; font-size: 0.95rem; padding: 10px;">
-          ⭐ Portal Lab Kids — Aprendizado Gratuito & Seguro para Crianças ⭐
-        </div>
-      <% } %>
+    <!-- Mensagem educativa (sem anúncios em modal de transição para evitar cliques acidentais) -->
+    <div style="background: #ffffff; border-radius: 16px; padding: 14px; margin-bottom: 18px; border: 1.5px solid #cbd5e1; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+      <div style="color: #0f172a; font-weight: 800; font-size: 0.95rem; padding: 10px;">
+        ⭐ Portal Lab Kids — Aprendizado Gratuito &amp; Seguro para Crianças ⭐
+      </div>
     </div>
 
     <!-- Action Button -->

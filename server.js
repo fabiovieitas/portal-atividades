@@ -56,10 +56,93 @@ app.use((req, res, next) => {
 });
 
 // Evita que o Googlebot/AdSense indexe rotas internas sem conteúdo editorial como "conteúdo de baixo valor"
+const NOINDEX_PREFIXES = [
+  '/admin', '/professor', '/aluno', '/simulado', '/pesquisa', '/qr',
+  '/api', '/downloads', '/games', '/pad', '/p/', '/imprimir_qrcodes_a4', '/folha_a4_',
+  '/login', '/prova', '/atividades/simulado'
+];
+
+// Classificação de atividades: apenas Jogos Autorais Lab Kids permanecem index, follow no sitemap
+const AUTHORIAL_ACTIVITY_SLUGS = [
+  'ninja-math',
+  'cyber-bot',
+  'fabrica-de-silabas',
+  'detetive-ortografia',
+  'segue-o-ritmo',
+  'level-up',
+  'labirinto-tabuada',
+  'escape-room-lab',
+  'carta-enigmatica',
+  'leitura-datashow'
+];
+
+const THIRD_PARTY_ACTIVITY_SLUGS = new Set([
+  'pou-online',
+  'akinator',
+  'gartic',
+  'tux-math',
+  'brincando-com-arie-1',
+  'brincando-com-arie-2',
+  'brincando-com-arie-3',
+  'arie-colorir',
+  'chapeuzinho-enigma',
+  'capitao-alberto-farao',
+  'caca-palavras-temas',
+  'tabuada-chao-e-lava',
+  'tinkercad',
+  'laboratorio-de-circuitos',
+  'scratch',
+  'code-org'
+]);
+
+const REMOVED_ACTIVITY_SLUGS = new Set([
+  'habitos-de-higiene',
+  'habitos-higiene',
+  'material-dourado',
+  'desafio-adicao'
+]);
+
 app.use((req, res, next) => {
-  const noindexPrefixes = ['/admin', '/professor', '/aluno', '/simulado', '/pesquisa', '/qr', '/api', '/downloads', '/games'];
-  if (noindexPrefixes.some(prefix => req.path.startsWith(prefix))) {
+  if (req.path === '/p' || NOINDEX_PREFIXES.some(prefix => req.path.startsWith(prefix))) {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  }
+  next();
+});
+
+// Decide centralmente se a rota atual pode exibir anúncios (política AdSense + público infantil)
+const NO_ADS_PREFIXES = [
+  '/aluno', '/professor', '/admin', '/simulado', '/prova', '/certificado',
+  '/pad', '/p/', '/qr', '/games', '/pesquisa', '/login', '/api'
+];
+app.use((req, res, next) => {
+  res.locals.showAds = req.path !== '/p' && !NO_ADS_PREFIXES.some(p => req.path.startsWith(p));
+  // Canonical absoluto sem query string para todas as views
+  const cleanPath = req.path.replace(/\/+$/, '') || '/';
+  res.locals.canonical = 'https://labkids.online' + cleanPath;
+
+  // Define diretiva padrão de indexação por rota
+  if (req.path === '/p' || NOINDEX_PREFIXES.some(prefix => req.path.startsWith(prefix))) {
+    res.locals.robotsMeta = 'noindex, nofollow';
+  } else if (cleanPath.startsWith('/atividades/')) {
+    const slug = cleanPath.slice('/atividades/'.length).toLowerCase();
+    if (THIRD_PARTY_ACTIVITY_SLUGS.has(slug) || /tinkercad|scratch|code-org|simulado/.test(slug)) {
+      res.locals.robotsMeta = 'noindex, follow';
+    } else {
+      res.locals.robotsMeta = 'index, follow';
+    }
+  } else {
+    res.locals.robotsMeta = 'index, follow';
+  }
+  next();
+});
+
+// CORS restrito a allowlist apenas nas rotas de API
+const ALLOWED_CORS_ORIGINS = ['https://labkids.online', 'http://localhost:3000'];
+app.use('/api', (req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && ALLOWED_CORS_ORIGINS.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
   }
   next();
 });
@@ -72,13 +155,89 @@ app.get(['/ads.txt', '/ads.txt/'], (req, res) => {
   const pubId = rawPubId.replace(/^ca-/, '');
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=86400');
-  res.setHeader('Access-Control-Allow-Origin', '*');
   res.send(`google.com, ${pubId}, DIRECT, f08c47fec0942fa0\n`);
 });
 app.get('/robots.txt', (req, res) => {
 
   res.type('text/plain');
   res.sendFile(path.join(__dirname, 'public', 'robots.txt'));
+});
+
+// Sitemap XML dinâmico (fonte única: páginas institucionais + atividades ativas + blog)
+const SITEMAP_STATIC_URLS = [
+  { loc: '/', priority: '1.0', changefreq: 'daily' },
+  { loc: '/noticias', priority: '0.9', changefreq: 'daily' },
+  { loc: '/guia-bncc', priority: '0.8', changefreq: 'monthly' },
+  { loc: '/sobre', priority: '0.6', changefreq: 'monthly' },
+  { loc: '/contato', priority: '0.5', changefreq: 'monthly' },
+  { loc: '/privacidade', priority: '0.4', changefreq: 'yearly' },
+  { loc: '/termos', priority: '0.4', changefreq: 'yearly' },
+  { loc: '/cookies', priority: '0.4', changefreq: 'yearly' }
+];
+const SITEMAP_ACTIVITY_SLUGS = AUTHORIAL_ACTIVITY_SLUGS;
+
+app.get('/sitemap.xml', async (req, res) => {
+  try {
+    const today = new Date().toISOString().split('T')[0];
+    const urls = [];
+
+    for (const item of SITEMAP_STATIC_URLS) {
+      urls.push(`  <url><loc>https://labkids.online${item.loc}</loc><lastmod>${today}</lastmod><changefreq>${item.changefreq}</changefreq><priority>${item.priority}</priority></url>`);
+    }
+
+    const seenActivityPaths = new Set();
+    for (const slug of SITEMAP_ACTIVITY_SLUGS) {
+      const activityPath = `/atividades/${slug}`;
+      seenActivityPaths.add(activityPath);
+      urls.push(`  <url><loc>https://labkids.online${activityPath}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`);
+    }
+
+    try {
+      const activities = await dbHelper.getActivities({});
+      if (Array.isArray(activities)) {
+        for (const act of activities) {
+          if (act.activity_url && act.activity_url.startsWith('/atividades/')) {
+            const cleanActPath = act.activity_url.replace(/\/+$/, '');
+            const actSlug = cleanActPath.slice('/atividades/'.length).toLowerCase();
+            if (
+              THIRD_PARTY_ACTIVITY_SLUGS.has(actSlug) ||
+              REMOVED_ACTIVITY_SLUGS.has(actSlug) ||
+              actSlug.includes('simulado') ||
+              /tinkercad|scratch|code-org/.test(actSlug)
+            ) {
+              continue;
+            }
+            if (!seenActivityPaths.has(cleanActPath)) {
+              seenActivityPaths.add(cleanActPath);
+              urls.push(`  <url><loc>https://labkids.online${cleanActPath}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`);
+            }
+          }
+        }
+      }
+    } catch (e) {
+      console.error('[Sitemap] Erro ao carregar atividades dinâmicas:', e.message);
+    }
+
+    try {
+      const posts = await dbHelper.getNews();
+      if (Array.isArray(posts)) {
+        for (const post of posts) {
+          if (String(post.id) === '46') continue;
+          const lastmod = (post.published_at || post.updated_at || post.created_at || today).toString().slice(0, 10);
+          urls.push(`  <url><loc>https://labkids.online/noticia/${post.id}</loc><lastmod>${lastmod}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>`);
+        }
+      }
+    } catch (e) {
+      console.error('[Sitemap] Erro ao carregar posts do blog:', e.message);
+    }
+
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>`;
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.send(xml);
+  } catch (err) {
+    res.status(500).type('text/plain').send('Erro ao gerar sitemap');
+  }
 });
 app.get('/manifest.json', (req, res) => {
   res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
@@ -280,151 +439,9 @@ app.post('/api/pesquisa/config', (req, res) => {
   }
 });
 
-app.post('/api/pesquisa/obter-preco', async (req, res) => {
-  try {
-    const { url } = req.body;
-    if (!url) return res.status(400).json({ error: 'URL obrigatória' });
-
-    const isMeli = url.includes('mercadolivre.com') || url.includes('mercadolibre.com');
-    const isShopee = url.includes('shopee.com');
-    const headers = { 
-      'User-Agent': 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)',
-      'Accept-Language': 'pt-BR,pt;q=0.9'
-    };
-
-    const resp = await fetch(url, { headers });
-    if (!resp.ok) return res.json({ sucesso: false });
-    const text = await resp.text();
-
-    let titulo = '';
-    let preco = null;
-    let imagem = '';
-    let linkOferta = url;
-
-    if (isMeli) {
-      // 1. CAPA REAL: data-zoom (alta definição 2X da foto de capa do anúncio)
-      const mZoom = text.match(/data-zoom=["']([^"']+)["']/i);
-      if (mZoom && !mZoom[1].includes('frontend-assets')) {
-        imagem = mZoom[1];
-      }
-
-      // 2. CAPA REAL: ui-pdp-image (foto de capa principal)
-      if (!imagem) {
-        const mPdp = text.match(/class=["'][^"']*ui-pdp-image[^"']*["'][^>]*src=["']([^"']+)["']/i) ||
-                     text.match(/src=["']([^"']+)["'][^>]*class=["'][^"']*ui-pdp-image/i);
-        if (mPdp && !mPdp[1].includes('frontend-assets')) {
-          imagem = mPdp[1];
-        }
-      }
-
-      // 3. CAPA REAL: JSON-LD (funciona tanto para anúncio individual quanto lista de pesquisa)
-      if (!imagem) {
-        const jsonLdMatches = text.match(/<script[^>]*type=['"]application\/ld\+json['"][^>]*>(.*?)<\/script>/gis);
-        if (jsonLdMatches) {
-          for (const block of jsonLdMatches) {
-            try {
-              const rawJson = block.replace(/<script[^>]*>/i, '').replace(/<\/script>/i, '');
-              const parsed = JSON.parse(rawJson);
-              const items = Array.isArray(parsed) ? parsed : (parsed['@graph'] || [parsed]);
-              for (const it of items) {
-                if (it['@type'] === 'Product') {
-                  if (!titulo) titulo = (it.name || '').trim();
-                  if (it.image) {
-                    const imgVal = Array.isArray(it.image) ? it.image[0] : it.image;
-                    if (imgVal && typeof imgVal === 'string' && !imgVal.includes('frontend-assets')) {
-                      imagem = imgVal;
-                    }
-                  }
-                  if (it.offers) {
-                    const pVal = parseFloat(it.offers.price);
-                    if (preco === null || pVal < preco) {
-                      preco = pVal;
-                      if (it.offers.url) linkOferta = it.offers.url;
-                    }
-                  }
-                }
-              }
-            } catch (e) {}
-            if (imagem) break;
-          }
-        }
-      }
-
-      // 4. CAPA REAL: poly-component__picture / ui-search-result (para buscas filtradas)
-      if (!imagem) {
-        const mPoly = text.match(/class=["'][^"']*(?:poly-component__picture|ui-search-result-image__element)[^"']*["'][^>]*src=["']([^"']+)["']/i) ||
-                      text.match(/src=["']([^"']+)["'][^>]*class=["'][^"']*(?:poly-component__picture|ui-search-result-image__element)/i) ||
-                      text.match(/data-src=["']([^"']+)["'][^>]*class=["'][^"']*(?:poly-component__picture|ui-search-result-image__element)/i);
-        if (mPoly && !mPoly[1].includes('frontend-assets')) {
-          imagem = mPoly[1];
-        }
-      }
-
-      // 5. og:image (ignorando logos genéricos do Mercado Livre)
-      if (!imagem) {
-        const mImg = text.match(/<meta\s+property=["']og:image["']\s+content=["']([^"']+)["']/i) ||
-                     text.match(/<meta\s+content=["']([^"']+)["']\s+property=["']og:image["']/i);
-        if (mImg && !mImg[1].includes('logo_homecom') && !mImg[1].includes('frontend-assets')) {
-          imagem = mImg[1];
-        }
-      }
-
-      // 6. Título do Anúncio (og:title / h1)
-      if (!titulo) {
-        const mTit = text.match(/<meta\s+property=["']og:title["']\s+content=["']([^"']+)["']/i);
-        if (mTit) titulo = mTit[1].split('|')[0].replace(/- R\$\s*\d+.*$/, '').trim();
-      }
-      if (!titulo) {
-        const mH1 = text.match(/<h1[^>]*>([^<]+)<\/h1>/i);
-        if (mH1) titulo = mH1[1].trim();
-      }
-
-      // 7. Preço (andes-money-amount)
-      if (preco === null) {
-        const mFrac = text.match(/class="[^"]*andes-money-amount__fraction[^"]*"[^>]*>([^<]+)<\/span>/);
-        const mCents = text.match(/class="[^"]*andes-money-amount__cents[^"]*"[^>]*>([^<]+)<\/span>/);
-        if (mFrac) {
-          const intP = mFrac[1].replace(/\./g, '').trim();
-          const centP = mCents ? mCents[1].trim() : '00';
-          preco = parseFloat(`${intP}.${centP}`);
-        }
-      }
-    }
-
-    if (isShopee) {
-      const mPrice = text.match(/R\$\s*([\d\.]+),(\d{2})/);
-      if (mPrice) preco = parseFloat(mPrice[1].replace(/\./g, '') + '.' + mPrice[2]);
-      const mTit = text.match(/<meta property=["']og:title["'] content=["']([^"']+)["']/i);
-      if (mTit) titulo = mTit[1].trim();
-      const mImg = text.match(/<meta property=["']og:image["'] content=["']([^"']+)["']/i);
-      if (mImg) imagem = mImg[1];
-    }
-
-    // Se nenhuma imagem foi encontrada, usa thumbnail SVG elegante
-    if (!imagem) {
-      imagem = 'https://http2.mlstatic.com/D_NQ_NP_651784-MLA109546785501_032026-F.jpg';
-    }
-
-        // 8. DETECÇÃO DE DISPONIBILIDADE E VARIAÇÕES
-    let indisponivel = false;
-    let motivoIndisponivel = '';
-    if (text) {
-      if (/indispon[íi]vel/i.test(text) || /escolha outra varia[çc][ãa]o/i.test(text)) {
-        indisponivel = true;
-        motivoIndisponivel = 'Este produto está indisponível. Por favor, escolha outra variação.';
-      } else if (/an[úu]ncio pausado/i.test(text) || /pausado/i.test(text)) {
-        indisponivel = true;
-        motivoIndisponivel = 'Anúncio pausado no Mercado Livre.';
-      } else if (/sem estoque/i.test(text) || /esgotado/i.test(text)) {
-        indisponivel = true;
-        motivoIndisponivel = 'Produto sem estoque / esgotado no momento.';
-      }
-    }
-
-    return res.json({ sucesso: true, titulo, preco, imagem, url: linkOferta, indisponivel, motivoIndisponivel });
-  } catch (err) {
-    res.status(500).json({ sucesso: false, error: err.message });
-  }
+// Endpoint de scraping externo desativado (fora do escopo educacional / prevenção de SSRF)
+app.post('/api/pesquisa/obter-preco', (req, res) => {
+  res.status(410).json({ sucesso: false, error: 'Recurso descontinuado neste domínio.' });
 });
 
 app.post('/api/pesquisa/verificar', async (req, res) => {
@@ -812,7 +829,7 @@ app.get('/', async (req, res) => {
 
   res.render('index', { 
     activities, showcaseActivities, selectedLevel: level, comments: comments || [], categories: categories || [], subjects: subjects || [], search, 
-    selectedCategory: category, selectedSubject: subject, bncc, projects: projects || [], teacher, simuladosEnabled, activePortalSimulados, news: featuredNews, adsensePubId: process.env.ADSENSE_PUB_ID || 'ca-pub-4730100335805531'
+    selectedCategory: category, selectedSubject: subject, bncc, projects: projects || [], teacher, simuladosEnabled, activePortalSimulados, news: featuredNews, totalNewsCount: (allNews || []).length, adsensePubId: process.env.ADSENSE_PUB_ID || 'ca-pub-4730100335805531'
   });
 });
 
@@ -861,8 +878,11 @@ app.get(['/folha-registro/:id', '/atividade/:id/folha', '/atividades/:id/folha']
   });
 });
 
-// Guia BNCC Indexável para SEO no Google (Item 4)
-app.get(['/bncc', '/guia-bncc'], async (req, res) => {
+// Guia BNCC Indexável para SEO no Google (Item 4) — /bncc redireciona 301 para a URL canônica /guia-bncc
+app.get('/bncc', (req, res) => res.redirect(301, '/guia-bncc'));
+app.get('/bncc/:code', (req, res) => res.redirect(301, `/guia-bncc/${encodeURIComponent(req.params.code)}`));
+
+app.get('/guia-bncc', async (req, res) => {
   const activities = await dbHelper.getActivities({});
   res.render('bncc_guide', { 
     bnccCode: null, 
@@ -871,7 +891,7 @@ app.get(['/bncc', '/guia-bncc'], async (req, res) => {
   });
 });
 
-app.get(['/bncc/:code', '/guia-bncc/:code'], async (req, res) => {
+app.get('/guia-bncc/:code', async (req, res) => {
   const code = (req.params.code || '').trim().toUpperCase();
   const all = await dbHelper.getActivities({});
   const filtered = (all || []).filter(a => a.bncc_code && a.bncc_code.toUpperCase().includes(code));
@@ -938,7 +958,7 @@ app.get('/api/search-suggest', async (req, res) => {
 
     const bncc = Array.from(bnccSet).slice(0, 4).map(code => ({
       code,
-      url: `/bncc/${code}`,
+      url: `/guia-bncc/${code}`,
       badge: 'Habilidade BNCC'
     }));
 
@@ -950,6 +970,7 @@ app.get('/api/search-suggest', async (req, res) => {
 
 // Presentation routes for new top-demand games
 app.get('/atividades/level-up', (req, res) => res.render('levelup_presentation'));
+app.get('/atividades/fabrica-de-silabas', (req, res) => res.render('fabrica_silabas_presentation'));
 app.get('/atividades/segue-o-ritmo', (req, res) => res.render('segue_o_ritmo_presentation', { adsensePubId: process.env.ADSENSE_PUB_ID || 'ca-pub-4730100335805531' }));
 app.get(['/ritmo', '/percussao-corporal'], (req, res) => res.redirect(301, '/atividades/segue-o-ritmo'));
 app.get('/atividades/ninja-math', (req, res) => res.render('ninja_math_presentation', { adsensePubId: process.env.ADSENSE_PUB_ID || 'ca-pub-4730100335805531' }));
@@ -965,59 +986,6 @@ app.get(['/games/cyber-bot', '/games/cyber-bot/', '/games/cyber-bot/index.html']
   res.sendFile(path.join(__dirname, 'public', 'games', 'cyber-bot', 'index.html'));
 });
 app.get(['/cyber-bot', '/jogos/cyber-bot'], (req, res) => res.redirect('/atividades/cyber-bot'));
-
-
-// SEO Routes: dynamic sitemap.xml canônico e limpo
-app.get('/sitemap.xml', async (req, res) => {
-  try {
-    const baseUrl = 'https://labkids.online';
-    const news = await dbHelper.getNews();
-    const activities = await dbHelper.getActivities({});
-
-    let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
-    xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
-
-    const mainPages = [
-      { path: '', priority: '1.0', changefreq: 'daily' },
-      { path: '/noticias', priority: '0.9', changefreq: 'daily' },
-      { path: '/guia-bncc', priority: '0.9', changefreq: 'weekly' },
-      { path: '/sobre', priority: '0.8', changefreq: 'monthly' },
-      { path: '/termos', priority: '0.7', changefreq: 'monthly' },
-      { path: '/privacidade', priority: '0.7', changefreq: 'monthly' },
-      { path: '/cookies', priority: '0.7', changefreq: 'monthly' },
-      { path: '/contato', priority: '0.7', changefreq: 'monthly' }
-    ];
-
-    mainPages.forEach(p => {
-      xml += `  <url><loc>${baseUrl}${p.path}</loc><changefreq>${p.changefreq}</changefreq><priority>${p.priority}</priority></url>\n`;
-    });
-
-    const seenUrls = new Set();
-    (activities || []).forEach(act => {
-      if (act.activity_url && act.activity_url.startsWith('/atividades/')) {
-        if (!seenUrls.has(act.activity_url)) {
-          seenUrls.add(act.activity_url);
-          xml += `  <url><loc>${baseUrl}${act.activity_url}</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>\n`;
-        }
-      }
-    });
-
-    (news || []).forEach(art => {
-      xml += `  <url><loc>${baseUrl}/noticia/${art.id}</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>\n`;
-    });
-
-    xml += `</urlset>`;
-
-    try {
-      fs.writeFileSync(path.join(__dirname, 'public', 'sitemap.xml'), xml, 'utf-8');
-    } catch(e) {}
-
-    res.header('Content-Type', 'application/xml');
-    res.send(xml);
-  } catch (err) {
-    res.status(500).send('Error generating sitemap');
-  }
-});
 
 app.get('/atividades/brincando-com-arie-1', async (req, res) => {
   res.render('arie_presentation');
@@ -1087,14 +1055,10 @@ app.get('/atividades/brincando-com-arie-3', async (req, res) => {
 });
 
 app.get('/atividades/arie3', (req, res) => res.redirect(301, '/atividades/brincando-com-arie-3'));
-app.get(['/atividades/habitos-de-higiene', '/atividades/habitos-higiene'], (req, res) => res.redirect(301, '/'));
+app.get(['/atividades/habitos-de-higiene', '/atividades/habitos-higiene'], (req, res) => res.status(410).render('404'));
 app.get('/atividades/missao-respeito', (req, res) => res.redirect(301, '/atividades/level-up'));
-app.get('/atividades/material-dourado', (req, res) => res.redirect(301, '/'));
-app.get('/atividades/desafio-adicao', (req, res) => res.redirect(301, '/'));
-
-app.get('/atividades/level-up', async (req, res) => {
-  res.render('levelup_presentation');
-});
+app.get('/atividades/material-dourado', (req, res) => res.status(410).render('404'));
+app.get('/atividades/desafio-adicao', (req, res) => res.status(410).render('404'));
 
 // Simulados Digitais Campos dos Goytacazes (1º ao 5º Ano)
 
@@ -1396,6 +1360,10 @@ app.get('/atividades/:slug', async (req, res, next) => {
     );
     if (activity) {
       const isExternal = Boolean(activity.activity_url && (activity.activity_url.includes('http://') || activity.activity_url.includes('https://')));
+      const isThirdPartyActivity = isExternal || /tinkercad|scratch|code\.org|pou|akinator|gartic|tux|ariê|arie/i.test(`${activity.title || ''} ${activity.activity_url || ''}`);
+      if (isThirdPartyActivity) {
+        res.locals.robotsMeta = 'noindex, follow';
+      }
       return res.render('activity_redirect', {
         activity,
         isExternal,
@@ -1785,8 +1753,11 @@ app.get('/admin/simulado/relatorio-op', requireAdmin, async (req, res) => {
 app.get('/atividade/:id', async (req, res) => {
   try {
     const activityId = req.params.id;
-    const activities = await dbHelper.getActivities({ adminMode: true });
-    let activity = activities.find(a => String(a.id) === String(activityId));
+    let activity = await dbHelper.queryGet("SELECT * FROM activities WHERE id = ?", [activityId]);
+    if (!activity) {
+      const activities = await dbHelper.getActivities({ adminMode: true });
+      activity = activities.find(a => String(a.id) === String(activityId));
+    }
 
     if (!activity) {
       if (String(activityId) === '4' || String(activityId) === '5') return res.redirect(301, '/atividades/level-up');
@@ -1849,6 +1820,10 @@ app.get('/atividade/:id', async (req, res) => {
     }
 
     const isExternal = Boolean(activity.activity_url && (activity.activity_url.includes('http://') || activity.activity_url.includes('https://')));
+    const isThirdPartyActivity = isExternal || /tinkercad|scratch|code\.org|pou|akinator|gartic|tux|ariê|arie/i.test(`${activity.title || ''} ${activity.activity_url || ''}`);
+    if (isThirdPartyActivity) {
+      res.locals.robotsMeta = 'noindex, follow';
+    }
     const adsensePubId = process.env.ADSENSE_PUB_ID || 'ca-pub-4730100335805531';
 
     res.render('activity_redirect', { activity, isExternal, adsensePubId });
@@ -3932,7 +3907,11 @@ app.get('/contato', (req, res) => {
 
 
 
-// Blog / News Routes
+// Blog / News Routes (redirecionamentos 301 de compatibilidade para consolidar URLs antigas /blog)
+app.get('/blog', (req, res) => res.redirect(301, '/noticias'));
+app.get(['/noticia/46', '/blog/46'], (req, res) => res.redirect(301, '/noticia/64'));
+app.get('/blog/:id', (req, res) => res.redirect(301, `/noticia/${encodeURIComponent(req.params.id)}`));
+
 app.get('/noticias', async (req, res) => {
   try {
     const news = await dbHelper.getNews();
@@ -4099,7 +4078,7 @@ app.post('/api/comment', async (req, res) => {
     const now = Date.now();
     if (lastCommentTime && (now - lastCommentTime < 60000)) return res.status(429).json({ error: 'flood' });
 
-    await dbHelper.createComment({ 
+    await dbHelper.recordComment({ 
       activity_id: parseInt(activity_id), 
       student_name, 
       school_name: school_name || '', 
@@ -4207,8 +4186,14 @@ app.get(['/pad', '/p'], async (req, res) => {
   }
 });
 
-// 2. API GET: /api/pads (lista de todos os blocos criados)
-app.get('/api/pads', async (req, res) => {
+// Middleware auxiliar: exige sessão de professor ou admin para gerenciar pads
+async function requireTeacherOrAdmin(req, res, next) {
+  if (await isAdmin(req)) return next();
+  return requireTeacher(req, res, next);
+}
+
+// 2. API GET: /api/pads (lista de todos os blocos criados - protegido)
+app.get('/api/pads', requireTeacherOrAdmin, async (req, res) => {
   try {
     const limit = Number(req.query.limit) || 100;
     const pads = await dbHelper.listQuickPads(limit);
@@ -4218,8 +4203,8 @@ app.get('/api/pads', async (req, res) => {
   }
 });
 
-// 3. API DELETE: /api/pad/:id (apaga um bloco)
-app.delete('/api/pad/:id', async (req, res) => {
+// 3. API DELETE: /api/pad/:id (apaga um bloco - protegido)
+app.delete('/api/pad/:id', requireTeacherOrAdmin, async (req, res) => {
   try {
     const rawId = req.params.id;
     const cleanId = String(rawId || '').trim().toLowerCase().slice(0, 100);
@@ -4269,8 +4254,8 @@ app.post('/api/pad/:id', async (req, res) => {
   }
 });
 
-// 4. Raw/TXT endpoint: /pad/:id/raw ou /:id/raw
-app.get(['/pad/:id/raw', '/p/:id/raw', '/:id/raw'], async (req, res, next) => {
+// 4. Raw/TXT endpoint: /pad/:id/raw ou /p/:id/raw
+app.get(['/pad/:id/raw', '/p/:id/raw'], async (req, res, next) => {
   try {
     const rawId = req.params.id.replace(/\.(txt|raw)$/i, '');
     const cleanId = String(rawId || '').trim().toLowerCase().slice(0, 100);
@@ -4299,42 +4284,34 @@ app.get(['/pad/:id', '/p/:id'], async (req, res, next) => {
   }
 });
 
-// 6. Rota Direta Ultra-Curta: /:padId (ex: labkids.online/123, labkids.online/celular)
+// 6. Redirecionamento 301 apenas para IDs legados de pads que já existem no banco; caso contrário, 404 real
 app.get('/:padId', async (req, res, next) => {
   const rawId = req.params.padId;
   if (!rawId) return next();
 
-  // Se tiver extensão de arquivo estático (.js, .css, .png, etc.), passa para os próximos middlewares
-  if (/\.(png|jpe?g|gif|svg|ico|css|js|map|json|webp|mp3|wav|pdf|woff2?|ttf|eot)$/i.test(rawId)) {
+  if (/\.(png|jpe?g|gif|svg|ico|css|js|map|json|webp|mp3|wav|pdf|woff2?|ttf|eot|html|xml|txt)$/i.test(rawId)) {
     return next();
   }
 
   const cleanId = String(rawId).trim().toLowerCase().slice(0, 100);
-
-  // Se terminar com .txt (ex: /123.txt), serve em texto puro
-  if (cleanId.endsWith('.txt')) {
-    const realId = cleanId.replace(/\.txt$/, '');
-    if (RESERVED_PAD_ROUTES.has(realId)) return next();
-    const pad = await dbHelper.getQuickPad(realId);
-    return res.type('text/plain; charset=utf-8').send(pad.content || '');
-  }
-
-  // Se for uma das rotas reservadas do portal, não intercepta!
-  if (RESERVED_PAD_ROUTES.has(cleanId)) {
-    return next();
-  }
-
-  // Permite apenas nomes alfanuméricos com traço ou underline (ex: 123, notas, clip_1)
-  if (!/^[a-z0-9_-]+$/i.test(cleanId)) {
+  if (RESERVED_PAD_ROUTES.has(cleanId) || !/^[a-z0-9_-]+$/i.test(cleanId)) {
     return next();
   }
 
   try {
     const pad = await dbHelper.getQuickPad(cleanId);
-    res.render('quick_pad', { padId: cleanId, pad });
+    if (pad && (pad.version > 0 || pad.updated_at)) {
+      return res.redirect(301, `/pad/${cleanId}`);
+    }
+    return next();
   } catch(err) {
-    next(err);
+    return next();
   }
+});
+
+// 404 real: último middleware da cadeia de rotas (sem anúncios, sem soft 404)
+app.use((req, res) => {
+  res.status(404).render('404');
 });
 
 const PORT = process.env.PORT || 3000;

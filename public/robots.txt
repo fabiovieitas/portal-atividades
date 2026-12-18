@@ -1,52 +1,40 @@
-User-agent: *
-Allow: /
-Allow: /ads.txt
-Allow: /sitemap.xml
-Disallow: /games/
-Disallow: /admin/
-Disallow: /admin
-Disallow: /pesquisa/admin
-Disallow: /api/
-Disallow: /qr/
-Disallow: /downloads/
-
 User-agent: Mediapartners-Google
 Allow: /
-Allow: /ads.txt
-Disallow: /games/
-Disallow: /admin/
-Disallow: /pesquisa/admin
-Disallow: /api/
 
 User-agent: Googlebot
 Allow: /
 Allow: /ads.txt
-Allow: /sitemap.xml
-Disallow: /games/
-Disallow: /admin/
-Disallow: /pesquisa/admin
+Allow: /css/
+Allow: /js/
+Allow: /img/
+Disallow: /admin
+Disallow: /professor
+Disallow: /aluno
+Disallow: /login
+Disallow: /prova
 Disallow: /api/
+Disallow: /pad
+Disallow: /p/
 Disallow: /qr/
 Disallow: /downloads/
-
-User-agent: Google-adstxt
-Allow: /
-Allow: /ads.txt
-
-User-agent: AdsBot-Google
-Allow: /
-Allow: /ads.txt
-Disallow: /games/
-Disallow: /admin/
 Disallow: /pesquisa/admin
-Disallow: /api/
 
-User-agent: AdsBot-Google-Mobile
+User-agent: *
 Allow: /
 Allow: /ads.txt
-Disallow: /games/
-Disallow: /admin/
-Disallow: /pesquisa/admin
+Allow: /css/
+Allow: /js/
+Allow: /img/
+Disallow: /admin
+Disallow: /professor
+Disallow: /aluno
+Disallow: /login
+Disallow: /prova
 Disallow: /api/
+Disallow: /pad
+Disallow: /p/
+Disallow: /qr/
+Disallow: /downloads/
+Disallow: /pesquisa/admin
 
 Sitemap: https://labkids.online/sitemap.xml

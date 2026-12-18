@@ -56,7 +56,7 @@ function initDiceBearAvatarPicker() {
       btn.addEventListener('click', (e) => {
         currentStyle = e.target.getAttribute('data-style');
         localStorage.setItem('student_avatar_style', currentStyle);
-        updateAvatarPreview();
+        updateAvatarPicker();
         renderPicker();
       });
     });
@@ -146,6 +146,7 @@ function initTabletPreloader() {
  * ---------------------------------------------------- */
 function initCookieConsentBanner() {
   if (localStorage.getItem('labkids_cookie_consent') === 'accepted') return;
+  if (document.getElementById('labkids-cookie-banner')) return;
 
   const banner = document.createElement('div');
   banner.id = 'labkids-cookie-banner';

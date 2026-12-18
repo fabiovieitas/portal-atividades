@@ -16,11 +16,7 @@
     <link rel="stylesheet" href="/css/style.css?v=6">
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
     <!-- Google AdSense Oficial -->
-    <% if (typeof adsensePubId !== 'undefined' && adsensePubId) { %>
-      <meta name="google-adsense-account" content="<%= adsensePubId %>">
-      <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=<%= adsensePubId %>" crossorigin="anonymous"></script>
-    <% } %>
-    <meta name="robots" content="noindex, follow">
+    <meta name="robots" content="noindex, nofollow">
     <script src="/js/avatar_system.js?v=20261103_5_1"></script>
     <script src="/js/labkids-gamification.js"></script>
     <script src="/js/app-enhancements.js" defer></script>
@@ -415,21 +411,7 @@
         <button id="btn-global-back" class="btn-back" onclick="goBackStep()" style="display:inline-block; font-size: 1.1rem; padding: 12px 24px; margin-bottom: 15px;">⬅️ Voltar</button>
 
 
-        <!-- BANNER PUBLICIDADE / APOIO EDUCACIONAL (TOPO) -->
-        <div class="adsense-portal-slot" style="margin: 0 auto 25px auto; max-width: 728px; text-align: center; background: #ffffff; padding: 10px; border-radius: 16px; border: 1.5px solid var(--duo-border);">
-            <span style="font-size: 0.72rem; color: #94a3b8; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 6px;">Publicidade / Apoio Educacional</span>
-            <% if (typeof adsensePubId !== 'undefined' && adsensePubId) { %>
-              <ins class="adsbygoogle"
-                   style="display:block"
-                   data-ad-client="<%= adsensePubId %>"
-                   data-ad-slot="default"
-                   data-ad-format="auto"
-                   data-full-width-responsive="true"></ins>
-              <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-            <% } else { %>
-              <div style="color: #64748b; font-size: 0.85rem; padding: 6px;">Portal Lab Kids - Atividades Educativas & Cultura Digital</div>
-            <% } %>
-        </div>
+        <!-- Sem anúncios na área do aluno (política AdSense / público infantil) -->
 
         <!-- VIEW 1: SELECT SCHOOL / CODE / FREE EXPLORER -->
         <div id="view-school" class="step-view">
@@ -765,19 +747,7 @@
                     </div>
                 </div>
 
-                <!-- Publicidade Educativa no Dashboard do Aluno -->
-                <div class="adsense-portal-slot" style="margin: 15px auto; max-width: 440px; text-align: center; background: #f8fafc; padding: 8px; border-radius: 14px; border: 1px dashed #cbd5e1;">
-                    <span style="font-size: 0.68rem; color: #94a3b8; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 4px;">Publicidade / Apoio</span>
-                    <% if (typeof adsensePubId !== 'undefined' && adsensePubId) { %>
-                      <ins class="adsbygoogle"
-                           style="display:block"
-                           data-ad-client="<%= adsensePubId %>"
-                           data-ad-slot="default"
-                           data-ad-format="auto"
-                           data-full-width-responsive="true"></ins>
-                      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-                    <% } %>
-                </div>
+                <!-- Sem anúncios no dashboard do aluno -->
 
                 <div style="margin-top: 25px; display: flex; gap: 10px; flex-wrap: wrap;">
                     <a href="/" class="btn-duo-save" style="flex:1; text-decoration: none; text-align: center; margin: 0;">🚀 JOGAR AGORA</a>

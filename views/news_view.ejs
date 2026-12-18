@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><%= article.title %> | Blog Pedagógico Lab Kids</title>
     <meta name="description" content="<%= article.summary || 'Artigo educativo do Portal Lab Kids com sugestões didáticas, enquadramento na BNCC e planos de aula.' %>">
-    <link rel="canonical" href="https://labkids.online/noticia/<%= article.id %>">
     <meta property="og:title" content="<%= article.title %>">
     <meta property="og:description" content="<%= article.summary || 'Guia pedagógico e reflexões didáticas no Portal Lab Kids.' %>">
     <meta property="og:image" content="<%= article.image_url || 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&q=80&w=1600' %>">
@@ -15,7 +14,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Outfit:wght@400;700;800&display=swap" rel="stylesheet">
     <meta name="google-adsense-account" content="<%= adsensePubId %>">
     <!-- Google AdSense Auto Ads Script -->
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=<%= adsensePubId %>" crossorigin="anonymous"></script>
+    <%- include('partials/head_seo_ads') %>
 
     <!-- Schema.org JSON-LD para Artigo Educativo no Google Search -->
     <script type="application/ld+json">
@@ -167,7 +166,8 @@
             <span class="article-category-badge"><%= article.category %></span>
             <h1 class="article-title-main"><%= article.title %></h1>
             <div class="article-meta-info">
-                <span><i class="far fa-calendar-alt"></i> <%= new Date(article.created_at).toLocaleDateString('pt-BR') %></span>
+                <% const rawArticleDate = article.published_at || article.created_at; const parsedArticleDate = rawArticleDate ? new Date(String(rawArticleDate).replace(' ', 'T')) : new Date(); %>
+                <span><i class="far fa-calendar-alt"></i> <%= isNaN(parsedArticleDate.getTime()) ? '' : parsedArticleDate.toLocaleDateString('pt-BR') %></span>
                 <span><i class="far fa-user"></i> <%= article.author %></span>
                 <span><i class="far fa-clock"></i> 5 min de leitura</span>
             </div>
@@ -200,7 +200,8 @@
                 <h3 style="margin-bottom: 8px; color: #f59e0b; font-size: 1.45rem;">🎮 Quer aplicar esta atividade em sala de aula?</h3>
                 <p style="margin-bottom: 18px; font-size: 1.05rem; color: #cbd5e1;">Acesse o jogo digital no laboratório ou imprima a ficha pedagógica em folha A4 para o caderno dos alunos:</p>
                 <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
-                    <a href="<%= article.activity_url %>" style="display: inline-flex; align-items: center; gap: 10px; background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 14px 28px; border-radius: 50px; font-weight: 800; font-size: 1.1rem; text-decoration: none; box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5); border: 2px solid rgba(255,255,255,0.4); transition: transform 0.2s;">
+                    <% const isExternalAct = article.activity_url && /^https?:\/\//i.test(article.activity_url); %>
+                    <a href="<%= article.activity_url %>" <%= isExternalAct ? 'target="_blank" rel="noopener noreferrer"' : '' %> style="display: inline-flex; align-items: center; gap: 10px; background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 14px 28px; border-radius: 50px; font-weight: 800; font-size: 1.1rem; text-decoration: none; box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5); border: 2px solid rgba(255,255,255,0.4); transition: transform 0.2s;">
                         🚀 JOGAR ESTA ATIVIDADE AGORA
                     </a>
                     <a href="/folha-registro?title=<%= encodeURIComponent(article.title.replace(/^[^a-zA-Z0-9]+/, '')) %>" target="_blank" style="display: inline-flex; align-items: center; gap: 10px; background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white; padding: 14px 28px; border-radius: 50px; font-weight: 800; font-size: 1.1rem; text-decoration: none; box-shadow: 0 6px 20px rgba(59, 130, 246, 0.5); border: 2px solid rgba(255,255,255,0.4); transition: transform 0.2s;">
@@ -217,10 +218,11 @@
         <div style="margin-top: 4rem; padding-top: 2rem; border-top: 1px solid #eee; text-align: center;">
             <h3>Gostou deste artigo?</h3>
             <p>Compartilhe com outros professores e ajude a transformar a educação!</p>
+            <% const shareUrl = encodeURIComponent('https://labkids.online/noticia/' + article.id); const shareTitle = encodeURIComponent(article.title || 'Lab Kids'); %>
             <div style="display: flex; justify-content: center; gap: 1rem; margin-top: 1rem;">
-                <a href="#" style="background: #1877f2; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;"><i class="fab fa-facebook-f"></i></a>
-                <a href="#" style="background: #1da1f2; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;"><i class="fab fa-twitter"></i></a>
-                <a href="#" style="background: #25d366; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;"><i class="fab fa-whatsapp"></i></a>
+                <a href="https://www.facebook.com/sharer/sharer.php?u=<%= shareUrl %>" target="_blank" rel="noopener noreferrer" aria-label="Compartilhar no Facebook" style="background: #1877f2; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;"><i class="fab fa-facebook-f"></i></a>
+                <a href="https://twitter.com/intent/tweet?url=<%= shareUrl %>&text=<%= shareTitle %>" target="_blank" rel="noopener noreferrer" aria-label="Compartilhar no X" style="background: #1da1f2; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;"><i class="fab fa-twitter"></i></a>
+                <a href="https://api.whatsapp.com/send?text=<%= shareTitle %>%20<%= shareUrl %>" target="_blank" rel="noopener noreferrer" aria-label="Compartilhar no WhatsApp" style="background: #25d366; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;"><i class="fab fa-whatsapp"></i></a>
             </div>
         </div>
     </main>

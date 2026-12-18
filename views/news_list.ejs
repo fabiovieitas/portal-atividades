@@ -5,8 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Blog Pedagógico & Práticas Didáticas | Portal Lab Kids</title>
     <meta name="description" content="Artigos pedagógicos, guias de alinhamento com a BNCC, sugestões de diário de classe e dicas práticas para o uso de tecnologias e jogos em sala de aula.">
-    <link rel="canonical" href="https://labkids.online/noticias">
-    <meta property="og:title" content="Blog Pedagógico - Portal Lab Kids">
+        <meta property="og:title" content="Blog Pedagógico - Portal Lab Kids">
     <meta property="og:description" content="Artigos, tutoriais de gamificação e sugestões didáticas para professores e escolas.">
     <meta property="og:type" content="website">
     <link rel="stylesheet" href="/css/style.css">
@@ -14,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Outfit:wght@400;700;800&display=swap" rel="stylesheet">
     <meta name="google-adsense-account" content="<%= adsensePubId %>">
     <!-- Google AdSense Official Script -->
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=<%= adsensePubId %>" crossorigin="anonymous"></script>
+    <%- include('partials/head_seo_ads') %>
     <style>
         :root {
             --primary: #4f46e5;
@@ -227,7 +226,8 @@
                             Ler Notícia <i class="fas fa-chevron-right" style="font-size: 0.8rem;"></i>
                         </a>
                         <div class="card-footer-info">
-                            <span><i class="far fa-calendar-alt"></i> <%= new Date(article.created_at).toLocaleDateString('pt-BR') %></span>
+                            <% const rawDate = article.published_at || article.created_at; const parsedDate = rawDate ? new Date(String(rawDate).replace(' ', 'T')) : new Date(); %>
+                            <span><i class="far fa-calendar-alt"></i> <%= isNaN(parsedDate.getTime()) ? '' : parsedDate.toLocaleDateString('pt-BR') %></span>
                             <span><i class="far fa-user"></i> <%= article.author %></span>
                         </div>
                     </div>

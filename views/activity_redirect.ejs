@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><%= activity.title %> - Guia Pedagógico & BNCC | Lab Kids</title>
     <meta name="description" content="Guia oficial e plano de aula da atividade <%= activity.title %>. Alinhamento com a BNCC (<%= activity.bncc_code || 'Cultura Digital' %>), instruções de como jogar e sugestões prontas para o diário de classe.">
-    <link rel="canonical" href="https://labkids.online/atividade/<%= activity.id %>">
     <meta property="og:title" content="<%= activity.title %> - Portal Lab Kids">
     <meta property="og:description" content="<%= activity.description || 'Atividade educativa interativa para estudantes da Educação Básica.' %>">
     <meta property="og:type" content="website">
@@ -13,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Outfit:wght@400;700;800&display=swap" rel="stylesheet">
     <meta name="google-adsense-account" content="<%= adsensePubId %>">
     <!-- Google AdSense Verification Script -->
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=<%= adsensePubId %>" crossorigin="anonymous"></script>
+    <%- include('partials/head_seo_ads') %>
 
     <!-- Schema.org JSON-LD para Google Search -->
     <script type="application/ld+json">
