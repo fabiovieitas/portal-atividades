@@ -798,6 +798,25 @@ app.get('/', async (req, res) => {
     activities = await dbHelper.getActivities({ level: '1-5' });
   }
 
+  const ARCHIVED_THIRD_PARTY_SLUGS = [
+    'pou-online', 'akinator', 'gartic',
+    'brincando-com-arie-1', 'brincando-com-arie-2', 'brincando-com-arie-3',
+    'arie-colorir', 'chapeuzinho-enigma', 'capitao-alberto-farao',
+    'caca-palavras-temas', 'tabuada-chao-e-lava'
+  ];
+  const isArchivedActivity = (a) => {
+    const u = (a && a.activity_url ? String(a.activity_url) : '').toLowerCase();
+    return ARCHIVED_THIRD_PARTY_SLUGS.some(s => u.includes(s));
+  };
+  const isAuthorialActivity = (a) => {
+    const u = (a && a.activity_url ? String(a.activity_url) : '').toLowerCase();
+    return AUTHORIAL_ACTIVITY_SLUGS.some(s => u.includes(s));
+  };
+
+  activities = (activities || [])
+    .filter(a => !isArchivedActivity(a))
+    .sort((a, b) => (isAuthorialActivity(b) ? 1 : 0) - (isAuthorialActivity(a) ? 1 : 0));
+
   const teacher = await getTeacher(req);
   if (teacher && activities.length > 0) {
     try {
@@ -810,7 +829,9 @@ app.get('/', async (req, res) => {
   const comments = await dbHelper.getApprovedComments(15);
   const { categories, subjects } = await dbHelper.getCategoriesAndSubjects();
   const projects = await dbHelper.getProjects(12);
-  const showcaseActivities = await dbHelper.getActivities({});
+  const showcaseActivities = ((await dbHelper.getActivities({})) || [])
+    .filter(a => !isArchivedActivity(a))
+    .sort((a, b) => (isAuthorialActivity(b) ? 1 : 0) - (isAuthorialActivity(a) ? 1 : 0));
   const simuladosSetting = await dbHelper.getSetting('simulados_enabled', 'false');
   const defaultSims = JSON.stringify([
     "campos-1ano-novembro-2026", "campos-2ano-novembro-2026", "campos-3ano-novembro-2026", "campos-4ano-novembro-2026", "campos-5ano-novembro-2026",
@@ -987,9 +1008,9 @@ app.get(['/games/cyber-bot', '/games/cyber-bot/', '/games/cyber-bot/index.html']
 });
 app.get(['/cyber-bot', '/jogos/cyber-bot'], (req, res) => res.redirect('/atividades/cyber-bot'));
 
-app.get('/atividades/brincando-com-arie-1', async (req, res) => {
-  res.render('arie_presentation');
-});
+app.get('/leitura-automatica', (req, res) => res.redirect(301, '/atividades/leitura-datashow'));
+
+app.get('/atividades/brincando-com-arie-1', (req, res) => res.redirect(301, '/atividades/fabrica-de-silabas'));
 
 app.get('/atividades/tux-math', async (req, res) => {
   res.render('tuxmath_presentation');
@@ -1007,54 +1028,31 @@ app.get('/atividades/carta-enigmatica', async (req, res) => {
   res.render('carta_enigmatica_presentation');
 });
 
-
 app.get('/atividades/leitura-datashow', async (req, res) => {
-
   res.render('leitura_datashow_presentation');
 });
 
+app.get('/atividades/pou-online', (req, res) => res.redirect(301, '/#atividades'));
 
-app.get('/atividades/pou-online', async (req, res) => {
-  res.render('pou_online_presentation');
-});
+app.get('/atividades/gartic', (req, res) => res.redirect(301, '/atividades/carta-enigmatica'));
 
-app.get('/atividades/gartic', async (req, res) => {
-  res.render('gartic_presentation');
-});
+app.get('/atividades/akinator', (req, res) => res.redirect(301, '/atividades/carta-enigmatica'));
 
-app.get('/atividades/akinator', async (req, res) => {
-  res.render('akinator_presentation');
-});
+app.get('/atividades/chapeuzinho-enigma', (req, res) => res.redirect(301, '/atividades/escape-room-lab'));
 
-app.get('/atividades/chapeuzinho-enigma', async (req, res) => {
-  res.render('chapeuzinho_enigma_presentation');
-});
+app.get('/atividades/capitao-alberto-farao', (req, res) => res.redirect(301, '/atividades/detetive-ortografia'));
 
-app.get('/atividades/capitao-alberto-farao', async (req, res) => {
-  res.render('capitao_alberto_presentation');
-});
+app.get('/atividades/arie-colorir', (req, res) => res.redirect(301, '/#atividades'));
 
-app.get('/atividades/arie-colorir', async (req, res) => {
-  res.render('arie_colorir_presentation');
-});
+app.get('/atividades/tabuada-chao-e-lava', (req, res) => res.redirect(301, '/atividades/labirinto-tabuada'));
 
-app.get('/atividades/tabuada-chao-e-lava', async (req, res) => {
-  res.render('tabuada_lava_presentation');
-});
+app.get('/atividades/caca-palavras-temas', (req, res) => res.redirect(301, '/atividades/fabrica-de-silabas'));
 
-app.get('/atividades/caca-palavras-temas', async (req, res) => {
-  res.render('caca_palavras_presentation');
-});
+app.get('/atividades/brincando-com-arie-2', (req, res) => res.redirect(301, '/atividades/fabrica-de-silabas'));
 
-app.get('/atividades/brincando-com-arie-2', async (req, res) => {
-  res.render('arie2_presentation');
-});
+app.get('/atividades/brincando-com-arie-3', (req, res) => res.redirect(301, '/atividades/detetive-ortografia'));
 
-app.get('/atividades/brincando-com-arie-3', async (req, res) => {
-  res.render('arie3_presentation');
-});
-
-app.get('/atividades/arie3', (req, res) => res.redirect(301, '/atividades/brincando-com-arie-3'));
+app.get('/atividades/arie3', (req, res) => res.redirect(301, '/atividades/detetive-ortografia'));
 app.get(['/atividades/habitos-de-higiene', '/atividades/habitos-higiene'], (req, res) => res.status(410).render('404'));
 app.get('/atividades/missao-respeito', (req, res) => res.redirect(301, '/atividades/level-up'));
 app.get('/atividades/material-dourado', (req, res) => res.status(410).render('404'));

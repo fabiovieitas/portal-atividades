@@ -20,7 +20,7 @@
 
 ## 2. ConfiguraÃ§Ãµes de ConexÃ£o com FreeLLMAPI
 - **URL Base:** `http://127.0.0.1:3001/v1` (ou `http://127.0.0.1:3001`)
-- **API Key Unificada:** `freellmapi-0af93b3a0e1cbe45a5785fd84071080555fc11b147d6f7f2`
+- **API Key Unificada:** Carregar da variável de ambiente `FREELLMAPI_KEY` definida no arquivo `.env` (nunca expor em texto puro no repositório).
 - **VariÃ¡veis de Ambiente:** Sempre carregar de `server/.env` ou usar `os.getenv("FREELLMAPI_URL")` e `os.getenv("FREELLMAPI_KEY")`.
 
 ## 3. PadrÃ£o para CriaÃ§Ã£o e ExecuÃ§Ã£o de Squads
