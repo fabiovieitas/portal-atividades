@@ -138,11 +138,50 @@ const EXTERNAL_RESOURCES = [
       'Não deixe a criança instalar sozinha nem clicar em anúncios.',
       'O Lab Kids não é afiliado ao Pou nem à Zakeh.'
     ]
+  },
+  {
+    slug: 'tux-math',
+    name: 'Tux Math',
+    owner: 'Projeto Tux Math',
+    ownerSite: 'https://tuxmath.org',
+    license: 'GNU GPL',
+    icon: '/img/recursos/tux-math.svg',
+    shortDesc: 'Jogo de cálculo mental em que a criança resolve operações para vencer desafios, mantido pelo projeto de software livre Tux Math.',
+    level: '2º ao 5º ano',
+    subject: 'Matemática',
+    bncc: ['EF01MA06', 'EF02MA05', 'EF03MA03', 'EF04MA04'],
+    mainButtons: [{ label: 'Abrir o site oficial do Tux Math', url: 'https://tuxmath.org' }],
+    otherButtons: [],
+    alternativaAutoral: {
+      label: 'Jogar o Ninja Math (jogo autoral do Lab Kids)',
+      url: '/atividades/ninja-math',
+      texto: 'Quer treinar a mesma habilidade sem sair do Lab Kids? O Ninja Math é um jogo autoral do Lab Kids que treina a tabuada e o cálculo mental, e abre direto aqui no site.'
+    },
+    objetivo: 'Desenvolver agilidade no cálculo mental com adição, subtração, multiplicação e divisão. Ao resolver as operações com tempo, a criança automatiza os fatos básicos e ganha confiança para problemas maiores.',
+    comoUsar: [
+      'Como aquecimento de 10 minutos no início da aula de Matemática, depois de o conteúdo ter sido explicado em sala.',
+      'Em duplas no laboratório de informática: uma criança joga e a outra confere as contas no caderno, trocando a cada rodada.',
+      'Como reforço para turmas com dificuldade na tabuada, definindo uma operação por semana (por exemplo, só o 6 e o 7).',
+      'No fim da atividade, a turma conversa sobre quais contas foram mais difíceis e quais estratégias ajudaram.'
+    ],
+    passoAPasso: [
+      'O professor abre o site oficial do Tux Math pelo botão acima, em uma nova aba, e escolhe a operação e o nível adequados à turma.',
+      'Combine a meta da rodada, como acertar dez contas seguidas, sem foco em ganhar dos colegas.',
+      'A criança joga e, quando errar, o professor pede que refaça a conta no caderno antes de tentar de novo.',
+      'Registre no caderno as contas que deram trabalho e retome em outra aula com material concreto.'
+    ],
+    cuidados: [
+      'O Tux Math é de outro dono (o projeto Tux Math) e funciona no site deles. O Lab Kids não hospeda nem controla esse conteúdo.',
+      'O jogo pode exigir instalação ou navegador atualizado; teste antes de levar para a turma.',
+      'Evite jogos cronometrados longos com crianças ansiosas com Matemática; priorize o acerto, não a velocidade.',
+      'Não crie conta nem informe dados pessoais das crianças.'
+    ]
   }
 ];
 
 // Slugs de rotas antigas -> página-guia
 const OLD_ROUTES_TO_GUIDE = {
+  'tux-math': 'tux-math',
   'pou-online': 'pou',
   'akinator': 'akinator',
   'gartic': 'gartic',

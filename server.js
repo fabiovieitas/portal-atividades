@@ -25,13 +25,14 @@ const sanitizeActivityIcon = (a) => {
   if (/tuxmath\.org|akinator|gartic|\/games\/pou|covers\/(brincando|arie|chapeuzinho|capitao|caca|tabuada)/i.test(ic)) return { ...a, icon_url: SAFE_ICON };
   return a;
 };
-const THIRD_PARTY_NEWS_RE = /akinator|gartic|pou online|ari[eê] ?(colorir|[123])|brincando com ari|chapeuzinho e o enigma|capit[aã]o alberto|ca[cç]a-palavras tem[aá]tico|tabuada - o ch[aã]o/i;
+const THIRD_PARTY_NEWS_RE = /akinator|gartic|pou online|tux math|ari[eê] ?(colorir|[123])|brincando com ari|chapeuzinho e o enigma|capit[aã]o alberto|ca[cç]a-palavras tem[aá]tico|tabuada - o ch[aã]o/i;
 const isThirdPartyNews = (n) => THIRD_PARTY_NEWS_RE.test(String((n && n.title) || '')) ||
   Object.keys(OLD_ROUTES_TO_GUIDE).some(sl => String((n && n.activity_url) || '').toLowerCase().includes(sl));
 const guideForText = (t) => {
   t = String(t || '').toLowerCase();
   if (t.includes('akinator')) return 'akinator';
   if (t.includes('gartic')) return 'gartic';
+  if (t.includes('tux')) return 'tux-math';
   if (t.includes('pou')) return 'pou';
   return 'serie-arie';
 };
@@ -41,8 +42,18 @@ dbHelper.getActivities = async (opts = {}) => {
   if (opts && opts.adminMode) return rows;
   return (rows || []).filter(a => !isExternalOrHiddenActivity(a)).map(sanitizeActivityIcon);
 };
+const sanitizeNewsImage = (n) => {
+  if (!n) return n;
+  const im = String(n.image_url || '');
+  if (/tuxmath\.org|akinator|gartic|scratch\.mit\.edu|\/games\/pou|covers\/(brincando|arie|chapeuzinho|capitao|caca|tabuada)/i.test(im)) {
+    return { ...n, image_url: SAFE_ICON };
+  }
+  return n;
+};
 const _getNewsOrig = dbHelper.getNews.bind(dbHelper);
-dbHelper.getNews = async (...args) => ((await _getNewsOrig(...args)) || []).filter(n => !isThirdPartyNews(n));
+dbHelper.getNews = async (...args) => ((await _getNewsOrig(...args)) || []).filter(n => !isThirdPartyNews(n)).map(sanitizeNewsImage);
+const _getSingleNewsOrig = dbHelper.getSingleNews.bind(dbHelper);
+dbHelper.getSingleNews = async (...args) => sanitizeNewsImage(await _getSingleNewsOrig(...args));
 
 const mailService = require('./mailService');
 // Supabase fully decommissioned. All operations run via Turso Cloud (libsql).
@@ -1056,8 +1067,10 @@ app.get(['/cyber-bot', '/jogos/cyber-bot'], (req, res) => res.redirect('/ativida
 app.get('/leitura-automatica', (req, res) => res.redirect(301, '/atividades/leitura-datashow'));
 
 
-app.get('/atividades/tux-math', async (req, res) => {
-  res.render('tuxmath_presentation');
+// Rotas antigas em /games/<slug> de jogos de terceiros arquivados -> página-guia do recurso externo
+app.get(['/games/:slug', '/games/:slug/', '/games/:slug/index.html'], (req, res, next) => {
+  const guide = OLD_ROUTES_TO_GUIDE[req.params.slug];
+  return guide ? res.redirect(301, '/recursos/' + guide) : next();
 });
 
 app.get('/atividades/labirinto-tabuada', async (req, res) => {

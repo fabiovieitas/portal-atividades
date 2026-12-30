@@ -63,6 +63,13 @@
         </div>
         <% } %>
 
+        <% if (recurso.alternativaAutoral) { %>
+        <div class="aviso" style="background: rgba(16,185,129,0.15); border-color: #10b981;">
+            <strong>🎮 Opção dentro do Lab Kids:</strong> <%= recurso.alternativaAutoral.texto %>
+            <div class="botoes"><a class="btn" href="<%= recurso.alternativaAutoral.url %>"><%= recurso.alternativaAutoral.label %></a></div>
+        </div>
+        <% } %>
+
         <h2>🎯 Objetivo pedagógico</h2>
         <p><%= recurso.objetivo %></p>
 
@@ -76,12 +83,12 @@
         <ul><% recurso.cuidados.forEach(function(t) { %><li><%= t %></li><% }); %></ul>
 
         <h2>📚 Habilidades da BNCC relacionadas</h2>
-        <p>
-            <% recurso.bncc.forEach(function(c) { %><a href="/guia-bncc/<%= c %>" style="margin-right: 10px;"><strong><%= c %></strong></a><% }); %>
-        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0;">
+            <% recurso.bncc.forEach(function(c) { %><a href="/guia-bncc/<%= c %>" style="display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; box-sizing: border-box; background: #1e293b; border: 1px solid rgba(56,189,248,0.35); border-radius: 50px; text-decoration: none;"><strong><%= c %></strong></a><% }); %>
+        </div>
 
         <div class="credito">
-            <strong>Crédito:</strong> <%= recurso.name %> é um recurso de <strong><%= recurso.owner %></strong>, acessado no site ou loja oficial do dono. As marcas e os jogos pertencem aos seus donos e são apenas indicados pelo professor como recurso pedagógico; o Lab Kids não copia nem incorpora esse conteúdo. Veja a página de <a href="/creditos-e-licencas">créditos e licenças</a>.
+            <strong>Crédito:</strong> <%= recurso.name %> é um recurso de <strong><%= recurso.owner %></strong><% if (recurso.license) { %>, software livre sob a licença <%= recurso.license %> (a licença autoriza usar e distribuir o programa com os créditos; o Lab Kids apenas indica o endereço oficial)<% } %>, acessado no site ou loja oficial do dono. As marcas e os jogos pertencem aos seus donos e são apenas indicados pelo professor como recurso pedagógico; o Lab Kids não copia nem incorpora esse conteúdo. Veja a página de <a href="/creditos-e-licencas">créditos e licenças</a>.
         </div>
     </main>
     <footer>

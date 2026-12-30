@@ -27,18 +27,23 @@
         <p>Criados pelo Professor Fábio Vieitas Marques, com código, textos e arte próprios: Segue o Ritmo, Carta Enigmática e Escape Room, Ninja Math, Cyber Bot, Detetive da Ortografia, Fábrica de Sílabas, Leitura Divertida no Datashow, Labirinto da Tabuada, Level Up, além do blog pedagógico, dos simulados e dos guias da BNCC.</p>
 
         <h2>Recursos livres usados com licença</h2>
+        <p>Nenhum jogo de terceiro fica hospedado ou incorporado no Lab Kids. Na interface e nos jogos autorais do portal utilizamos fontes e bibliotecas abertas sob suas respectivas licenças:</p>
         <ul>
-            <li><strong>Tux Math</strong> — software livre sob a licença GNU GPL, do projeto Tux Math (<a href="https://tuxmath.org" target="_blank" rel="noopener noreferrer">tuxmath.org</a>). Os créditos são dos seus autores e voluntários.</li>
-            <li><strong>Tinkercad</strong> — ferramenta online da Autodesk, apenas indicada por link (<a href="https://www.tinkercad.com" target="_blank" rel="noopener noreferrer">tinkercad.com</a>).</li>
+            <li><strong>Google Fonts (Fredoka, Outfit e famílias tipográficas)</strong> — licença SIL Open Font License 1.1.</li>
+            <li><strong>Bibliotecas JavaScript e ícones de interface</strong> (Three.js, Chart.js, QRCode.js, canvas-confetti, Tesseract.js e Font Awesome Free) — licenças livres MIT, Apache 2.0 e CC BY 4.0.</li>
         </ul>
 
         <h2>Recursos externos recomendados pelo professor</h2>
+        <p>Jogos, aplicativos e plataformas externas indicados para atividades pedagógicas, sempre abertos no endereço oficial de cada dono:</p>
         <ul>
             <% (externalResources || []).forEach(function(r) { %>
-            <li><strong><%= r.name %></strong> — dono: <%= r.owner %>. Link oficial: <a href="<%= r.ownerSite %>" target="_blank" rel="noopener noreferrer"><%= r.ownerSite %></a>. <a href="/recursos/<%= r.slug %>">Ver guia do professor</a>.</li>
+            <li><strong><%= r.name %></strong> — dono: <%= r.owner %><% if (r.license) { %> (software livre sob a licença <strong><%= r.license %></strong>)<% } %>. Link oficial: <a href="<%= r.ownerSite %>" target="_blank" rel="noopener noreferrer"><%= r.ownerSite %></a>. <a href="/recursos/<%= r.slug %>">Ver guia do professor</a>.</li>
             <% }); %>
+            <li><strong>Tinkercad</strong> — dono: Autodesk. Ferramenta online apenas indicada por link (<a href="https://www.tinkercad.com" target="_blank" rel="noopener noreferrer">https://www.tinkercad.com</a>).</li>
+            <li><strong>Scratch</strong> — dono: Scratch Foundation / MIT Media Lab. Plataforma apenas indicada por link (<a href="https://scratch.mit.edu" target="_blank" rel="noopener noreferrer">https://scratch.mit.edu</a>).</li>
+            <li><strong>Code.org</strong> — dono: Code.org. Plataforma apenas indicada por link (<a href="https://code.org" target="_blank" rel="noopener noreferrer">https://code.org</a>).</li>
         </ul>
-        <p>Nomes: AriêToy/Brincando com Ariê (AriêToy), Akinator (Elokence), Gartic (Onrizon) e Pou (Zakeh).</p>
+        <p>Resumo de titularidade: AriêToy/Brincando com Ariê (AriêToy), Akinator (Elokence), Gartic (Onrizon), Pou (Zakeh) e Tux Math (Projeto Tux Math, software livre sob licença GNU GPL).</p>
 
         <h2>Aviso</h2>
         <p>O Lab Kids não é afiliado, patrocinado nem endossado pelos donos dos recursos externos. Se você é dono de algum conteúdo e quer corrigir um crédito, fale pela página de <a href="/contato">contato</a>.</p>
