@@ -1,0 +1,21 @@
+<%# Seção "Recursos externos recomendados pelo professor" (sem anúncios, sem imagens de terceiros) %>
+<section class="recursos-externos" aria-labelledby="titulo-recursos-externos" style="margin: 40px auto; max-width: 1200px; padding: 24px 20px; background: rgba(30,41,59,0.75); border: 2px dashed rgba(251,191,36,0.5); border-radius: 24px;">
+    <h2 id="titulo-recursos-externos" style="margin: 0 0 6px; font-family: 'Fredoka', sans-serif; font-size: 1.6rem; color: #fbbf24;">🔗 Recursos externos recomendados pelo professor</h2>
+    <p style="margin: 0 0 18px; color: #cbd5e1; font-size: 0.95rem; line-height: 1.5;">Estes jogos e aplicativos são de outros donos e <strong>não fazem parte dos jogos do Lab Kids</strong>. Cada um tem uma página-guia com orientações para a sala de aula e um botão para o endereço oficial.</p>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+        <% (externalResources || []).forEach(function(r) { %>
+        <a href="/recursos/<%= r.slug %>" style="display: flex; flex-direction: column; gap: 8px; min-height: 48px; padding: 16px; background: rgba(15,23,42,0.85); border: 1px solid rgba(255,255,255,0.12); border-radius: 18px; text-decoration: none; color: inherit;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <img src="<%= r.icon %>" alt="" width="56" height="56" loading="lazy" style="border-radius: 14px; flex-shrink: 0;">
+                <div>
+                    <span style="display: inline-block; background: #fbbf24; color: #1f2937; font-weight: 800; font-size: 0.7rem; padding: 2px 8px; border-radius: 50px; letter-spacing: 0.4px;">RECURSO EXTERNO</span>
+                    <h3 style="margin: 4px 0 0; font-family: 'Fredoka', sans-serif; font-size: 1.1rem; color: #fff;"><%= r.name %></h3>
+                </div>
+            </div>
+            <div style="font-size: 0.8rem; color: #94a3b8;">Dono: <strong style="color: #e2e8f0;"><%= r.owner %></strong> · <%= r.level %></div>
+            <p style="margin: 0; font-size: 0.88rem; color: #cbd5e1; line-height: 1.45;"><%= r.shortDesc %></p>
+            <span style="margin-top: auto; align-self: flex-start; background: #0284c7; color: #fff; padding: 8px 14px; border-radius: 50px; font-weight: 800; font-size: 0.82rem;">Ver guia do professor →</span>
+        </a>
+        <% }); %>
+    </div>
+</section>

@@ -16,3 +16,8 @@ pesquisa_bot/
 
 # Jogos de terceiros arquivados localmente (não publicar no GitHub)
 arquivo-jogos-terceiros/
+
+# Segredos e dados locais
+uploads/
+*.pem
+*.key

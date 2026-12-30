@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Créditos e Licenças | Lab Kids</title>
+    <meta name="description" content="Créditos e licenças do Lab Kids: jogos autorais, recursos livres e recursos externos recomendados, com o dono e o link oficial de cada um.">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="/img/robot-icon-512.png">
+    <%- include('partials/head_seo_ads') %>
+    <style>
+        body { margin: 0; font-family: 'Outfit', sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.65; }
+        a { color: #38bdf8; }
+        main { max-width: 860px; margin: 0 auto; padding: 24px 18px 60px; }
+        h1, h2 { font-family: 'Fredoka', sans-serif; } h1 { color: #fff; } h2 { color: #38bdf8; margin-top: 30px; }
+        .topo { padding: 14px 20px; background: #1e293b; } .topo a { text-decoration: none; font-weight: 700; display: inline-block; padding: 8px 0; }
+        footer { text-align: center; padding: 24px 16px; color: #94a3b8; } footer a { margin: 0 8px; display: inline-block; padding: 6px 0; }
+    </style>
+</head>
+<body>
+    <div class="topo"><a href="/">← Voltar ao Lab Kids</a></div>
+    <main>
+        <h1>Créditos e Licenças</h1>
+        <p>Esta página mostra de quem é cada coisa que aparece no Lab Kids. Marcas, jogos, personagens e aplicativos externos pertencem aos seus donos e são apenas <strong>indicados como recurso pedagógico</strong>, sem cópia nem incorporação dentro do Lab Kids.</p>
+
+        <h2>Jogos e conteúdos autorais do Lab Kids</h2>
+        <p>Criados pelo Professor Fábio Vieitas Marques, com código, textos e arte próprios: Segue o Ritmo, Carta Enigmática e Escape Room, Ninja Math, Cyber Bot, Detetive da Ortografia, Fábrica de Sílabas, Leitura Divertida no Datashow, Labirinto da Tabuada, Level Up, além do blog pedagógico, dos simulados e dos guias da BNCC.</p>
+
+        <h2>Recursos livres usados com licença</h2>
+        <ul>
+            <li><strong>Tux Math</strong> — software livre sob a licença GNU GPL, do projeto Tux Math (<a href="https://tuxmath.org" target="_blank" rel="noopener noreferrer">tuxmath.org</a>). Os créditos são dos seus autores e voluntários.</li>
+            <li><strong>Tinkercad</strong> — ferramenta online da Autodesk, apenas indicada por link (<a href="https://www.tinkercad.com" target="_blank" rel="noopener noreferrer">tinkercad.com</a>).</li>
+        </ul>
+
+        <h2>Recursos externos recomendados pelo professor</h2>
+        <ul>
+            <% (externalResources || []).forEach(function(r) { %>
+            <li><strong><%= r.name %></strong> — dono: <%= r.owner %>. Link oficial: <a href="<%= r.ownerSite %>" target="_blank" rel="noopener noreferrer"><%= r.ownerSite %></a>. <a href="/recursos/<%= r.slug %>">Ver guia do professor</a>.</li>
+            <% }); %>
+        </ul>
+        <p>Nomes: AriêToy/Brincando com Ariê (AriêToy), Akinator (Elokence), Gartic (Onrizon) e Pou (Zakeh).</p>
+
+        <h2>Aviso</h2>
+        <p>O Lab Kids não é afiliado, patrocinado nem endossado pelos donos dos recursos externos. Se você é dono de algum conteúdo e quer corrigir um crédito, fale pela página de <a href="/contato">contato</a>.</p>
+    </main>
+    <footer>
+        <a href="/">Início</a><a href="/sobre">Sobre</a><a href="/guia-bncc">Guia BNCC</a><a href="/privacidade">Privacidade</a><a href="/termos">Termos</a><a href="/cookies">Cookies</a> <a href="/creditos-e-licencas">Créditos e Licenças</a>
+    </footer>
+</body>
+</html>

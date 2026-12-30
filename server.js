@@ -12,6 +12,38 @@ const fs = require('fs');
 const crypto = require('crypto');
 
 const dbHelper = require('./db');
+const { EXTERNAL_RESOURCES, OLD_ROUTES_TO_GUIDE } = require('./external_resources');
+
+// Jogos de terceiros viram "recurso externo" (página-guia + link oficial). Não aparecem como atividade do site.
+const isExternalOrHiddenActivity = (a) => {
+  const u = (a && a.activity_url ? String(a.activity_url) : '').toLowerCase();
+  return Object.keys(OLD_ROUTES_TO_GUIDE).some(sl => u.includes('/' + sl));
+};
+const SAFE_ICON = '/img/recursos/atividade-lab.svg';
+const sanitizeActivityIcon = (a) => {
+  const ic = String((a && a.icon_url) || '');
+  if (/tuxmath\.org|akinator|gartic|\/games\/pou|covers\/(brincando|arie|chapeuzinho|capitao|caca|tabuada)/i.test(ic)) return { ...a, icon_url: SAFE_ICON };
+  return a;
+};
+const THIRD_PARTY_NEWS_RE = /akinator|gartic|pou online|ari[eê] ?(colorir|[123])|brincando com ari|chapeuzinho e o enigma|capit[aã]o alberto|ca[cç]a-palavras tem[aá]tico|tabuada - o ch[aã]o/i;
+const isThirdPartyNews = (n) => THIRD_PARTY_NEWS_RE.test(String((n && n.title) || '')) ||
+  Object.keys(OLD_ROUTES_TO_GUIDE).some(sl => String((n && n.activity_url) || '').toLowerCase().includes(sl));
+const guideForText = (t) => {
+  t = String(t || '').toLowerCase();
+  if (t.includes('akinator')) return 'akinator';
+  if (t.includes('gartic')) return 'gartic';
+  if (t.includes('pou')) return 'pou';
+  return 'serie-arie';
+};
+const _getActivitiesOrig = dbHelper.getActivities.bind(dbHelper);
+dbHelper.getActivities = async (opts = {}) => {
+  const rows = await _getActivitiesOrig(opts);
+  if (opts && opts.adminMode) return rows;
+  return (rows || []).filter(a => !isExternalOrHiddenActivity(a)).map(sanitizeActivityIcon);
+};
+const _getNewsOrig = dbHelper.getNews.bind(dbHelper);
+dbHelper.getNews = async (...args) => ((await _getNewsOrig(...args)) || []).filter(n => !isThirdPartyNews(n));
+
 const mailService = require('./mailService');
 // Supabase fully decommissioned. All operations run via Turso Cloud (libsql).
 // Ninja Math v2.6 - Calibrated 50min Belts, Safe Distractor Loop (No-Freeze), Ultra-Easy 1st Grade Math (1-10)
@@ -111,9 +143,14 @@ app.use((req, res, next) => {
 
 // Decide centralmente se a rota atual pode exibir anúncios (política AdSense + público infantil)
 const NO_ADS_PREFIXES = [
+  '/recursos', '/creditos-e-licencas', '/atividade/', '/atividades/tux-math',
   '/aluno', '/professor', '/admin', '/simulado', '/prova', '/certificado',
   '/pad', '/p/', '/qr', '/games', '/pesquisa', '/login', '/api'
 ];
+app.use((req, res, next) => {
+  res.locals.externalResources = EXTERNAL_RESOURCES;
+  next();
+});
 app.use((req, res, next) => {
   res.locals.showAds = req.path !== '/p' && !NO_ADS_PREFIXES.some(p => req.path.startsWith(p));
   // Canonical absoluto sem query string para todas as views
@@ -168,6 +205,8 @@ const SITEMAP_STATIC_URLS = [
   { loc: '/', priority: '1.0', changefreq: 'daily' },
   { loc: '/noticias', priority: '0.9', changefreq: 'daily' },
   { loc: '/guia-bncc', priority: '0.8', changefreq: 'monthly' },
+  { loc: '/creditos-e-licencas', priority: '0.3', changefreq: 'yearly' },
+  ...EXTERNAL_RESOURCES.map(r => ({ loc: '/recursos/' + r.slug, priority: '0.5', changefreq: 'monthly' })),
   { loc: '/sobre', priority: '0.6', changefreq: 'monthly' },
   { loc: '/contato', priority: '0.5', changefreq: 'monthly' },
   { loc: '/privacidade', priority: '0.4', changefreq: 'yearly' },
@@ -798,33 +837,14 @@ app.get('/', async (req, res) => {
     activities = await dbHelper.getActivities({ level: '1-5' });
   }
 
-  // Jogos de terceiros: não ficam hospedados no site; viram link externo oficial.
-  const EXTERNAL_RESOURCE_URLS = {
-    'pou-online': 'https://play.google.com/store/apps/details?id=me.pou.app&hl=pt-br',
-    'akinator': 'https://pt.akinator.com',
-    'gartic': 'https://gartic.io',
-    'brincando-com-arie-1': 'https://arietoy.com.br/jogo/brincando-com-arie-1',
-    'brincando-com-arie-2': 'https://arietoy.com.br/jogo/brincando-com-arie-2',
-    'brincando-com-arie-3': 'https://arietoy.com.br/jogo/brincando-com-arie-3',
-    'arie-colorir': 'https://arietoy.com.br/jogo/arie-colorir'
-  };
-  const HIDDEN_SLUGS = ['chapeuzinho-enigma', 'capitao-alberto-farao', 'caca-palavras-temas', 'tabuada-chao-e-lava'];
-  const toExternalActivity = (a) => {
-    const u = (a && a.activity_url ? String(a.activity_url) : '').toLowerCase();
-    const slug = Object.keys(EXTERNAL_RESOURCE_URLS).find(s => u.includes(s));
-    return slug ? { ...a, activity_url: EXTERNAL_RESOURCE_URLS[slug], is_external: true } : a;
-  };
-  const isArchivedActivity = (a) => {
-    const u = (a && a.activity_url ? String(a.activity_url) : '').toLowerCase();
-    return HIDDEN_SLUGS.some(s => u.includes(s));
-  };
+  const isArchivedActivity = isExternalOrHiddenActivity;
   const isAuthorialActivity = (a) => {
     const u = (a && a.activity_url ? String(a.activity_url) : '').toLowerCase();
     return AUTHORIAL_ACTIVITY_SLUGS.some(s => u.includes(s));
   };
 
   activities = (activities || [])
-    .filter(a => !isArchivedActivity(a)).map(toExternalActivity)
+    .filter(a => !isArchivedActivity(a))
     .sort((a, b) => (isAuthorialActivity(b) ? 1 : 0) - (isAuthorialActivity(a) ? 1 : 0));
 
   const teacher = await getTeacher(req);
@@ -840,7 +860,7 @@ app.get('/', async (req, res) => {
   const { categories, subjects } = await dbHelper.getCategoriesAndSubjects();
   const projects = await dbHelper.getProjects(12);
   const showcaseActivities = ((await dbHelper.getActivities({})) || [])
-    .filter(a => !isArchivedActivity(a)).map(toExternalActivity)
+    .filter(a => !isArchivedActivity(a))
     .sort((a, b) => (isAuthorialActivity(b) ? 1 : 0) - (isAuthorialActivity(a) ? 1 : 0));
   const simuladosSetting = await dbHelper.getSetting('simulados_enabled', 'false');
   const defaultSims = JSON.stringify([
@@ -993,25 +1013,28 @@ app.get('/api/search-suggest', async (req, res) => {
       badge: 'Habilidade BNCC'
     }));
 
-    res.json({ games, articles, bncc });
+    const recursosEncontrados = EXTERNAL_RESOURCES
+      .filter(r => normText(r.name + ' ' + r.owner + ' ' + r.shortDesc).includes(nq))
+      .map(r => ({ title: r.name + ' (recurso externo)', url: '/recursos/' + r.slug, badge: 'Recurso externo', icon: r.icon }));
+    res.json({ games: games.concat(recursosEncontrados).slice(0, 6), articles, bncc });
   } catch (err) {
     res.json({ games: [], articles: [], bncc: [] });
   }
 });
 
 // Presentation routes for new top-demand games
-// Rotas antigas de jogos de terceiros redirecionam ao site oficial
+// Rotas antigas de jogos de terceiros redirecionam (301) para a página-guia do Lab Kids
 app.get('/atividades/:slug', (req, res, next) => {
-  const dest = {
-    'pou-online': 'https://play.google.com/store/apps/details?id=me.pou.app&hl=pt-br',
-    'akinator': 'https://pt.akinator.com', 'gartic': 'https://gartic.io',
-    'brincando-com-arie-1': 'https://arietoy.com.br/jogo/brincando-com-arie-1',
-    'brincando-com-arie-2': 'https://arietoy.com.br/jogo/brincando-com-arie-2',
-    'brincando-com-arie-3': 'https://arietoy.com.br/jogo/brincando-com-arie-3',
-    'arie-colorir': 'https://arietoy.com.br/jogo/arie-colorir'
-  }[req.params.slug];
-  return dest ? res.redirect(301, dest) : next();
+  const guide = OLD_ROUTES_TO_GUIDE[req.params.slug];
+  return guide ? res.redirect(301, '/recursos/' + guide) : next();
 });
+app.get('/recursos', (req, res) => res.redirect(302, '/#titulo-recursos-externos'));
+app.get('/recursos/:slug', (req, res, next) => {
+  const recurso = EXTERNAL_RESOURCES.find(r => r.slug === req.params.slug);
+  if (!recurso) return next();
+  res.render('recurso_externo', { recurso });
+});
+app.get('/creditos-e-licencas', (req, res) => res.render('creditos'));
 app.get('/atividades/level-up', (req, res) => res.render('levelup_presentation'));
 app.get('/atividades/fabrica-de-silabas', (req, res) => res.render('fabrica_silabas_presentation'));
 app.get('/atividades/segue-o-ritmo', (req, res) => res.render('segue_o_ritmo_presentation', { adsensePubId: process.env.ADSENSE_PUB_ID || 'ca-pub-4730100335805531' }));
@@ -1032,7 +1055,6 @@ app.get(['/cyber-bot', '/jogos/cyber-bot'], (req, res) => res.redirect('/ativida
 
 app.get('/leitura-automatica', (req, res) => res.redirect(301, '/atividades/leitura-datashow'));
 
-app.get('/atividades/brincando-com-arie-1', (req, res) => res.redirect(301, '/atividades/fabrica-de-silabas'));
 
 app.get('/atividades/tux-math', async (req, res) => {
   res.render('tuxmath_presentation');
@@ -1770,6 +1792,17 @@ app.get('/admin/simulado/relatorio-op', requireAdmin, async (req, res) => {
   }
 });
 
+app.get('/atividade/:id', async (req, res, next) => {
+  try {
+    const todas = await dbHelper.getActivities({ adminMode: true });
+    const alvo = (todas || []).find(a => String(a.id) === String(req.params.id));
+    if (alvo && isExternalOrHiddenActivity(alvo)) {
+      const sl = Object.keys(OLD_ROUTES_TO_GUIDE).find(x => String(alvo.activity_url).toLowerCase().includes('/' + x));
+      return res.redirect(301, '/recursos/' + OLD_ROUTES_TO_GUIDE[sl]);
+    }
+  } catch (e) {}
+  next();
+});
 app.get('/atividade/:id', async (req, res) => {
   try {
     const activityId = req.params.id;
@@ -3932,6 +3965,13 @@ app.get('/blog', (req, res) => res.redirect(301, '/noticias'));
 app.get(['/noticia/46', '/blog/46'], (req, res) => res.redirect(301, '/noticia/64'));
 app.get('/blog/:id', (req, res) => res.redirect(301, `/noticia/${encodeURIComponent(req.params.id)}`));
 
+app.get('/noticia/:id', async (req, res, next) => {
+  try {
+    const art = await dbHelper.getSingleNews(req.params.id);
+    if (art && isThirdPartyNews(art)) return res.redirect(301, '/recursos/' + guideForText(art.title));
+  } catch (e) {}
+  next();
+});
 app.get('/noticias', async (req, res) => {
   try {
     const news = await dbHelper.getNews();

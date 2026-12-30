@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= recurso.name %> na sala de aula: guia do professor | Lab Kids</title>
+    <meta name="description" content="Guia do professor do Lab Kids sobre <%= recurso.name %> (<%= recurso.owner %>): objetivo, como usar em sala, passo a passo, cuidados e habilidades da BNCC.">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="/img/robot-icon-512.png">
+    <%# Página de recurso externo: showAds é falso para /recursos, portanto nenhum código de anúncio é carregado aqui %>
+    <%- include('partials/head_seo_ads') %>
+    <style>
+        body { margin: 0; font-family: 'Outfit', sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.65; }
+        a { color: #38bdf8; }
+        .topo { padding: 14px 20px; background: #1e293b; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .topo a { text-decoration: none; font-weight: 700; display: inline-block; padding: 8px 0; }
+        main { max-width: 860px; margin: 0 auto; padding: 24px 18px 60px; }
+        h1 { font-family: 'Fredoka', sans-serif; font-size: 2rem; margin: 10px 0; color: #fff; }
+        h2 { font-family: 'Fredoka', sans-serif; color: #38bdf8; margin-top: 32px; }
+        .selo { display: inline-block; background: #fbbf24; color: #1f2937; font-weight: 800; font-size: 0.78rem; padding: 3px 10px; border-radius: 50px; }
+        .cabeca { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+        .cabeca img { border-radius: 18px; }
+        .meta { color: #94a3b8; font-size: 0.92rem; }
+        .aviso { background: rgba(220,38,38,0.15); border: 2px solid #ef4444; border-radius: 16px; padding: 14px 16px; margin: 18px 0; }
+        .botoes { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
+        .btn { display: inline-block; min-height: 48px; box-sizing: border-box; padding: 14px 22px; border-radius: 50px; background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; font-weight: 800; font-size: 1.05rem; text-decoration: none; text-align: center; }
+        .btn.sec { background: #334155; font-size: 0.92rem; padding: 12px 18px; }
+        .credito { margin-top: 36px; padding: 14px 16px; background: #1e293b; border-radius: 14px; font-size: 0.9rem; color: #cbd5e1; }
+        li { margin-bottom: 6px; }
+        footer { text-align: center; padding: 24px 16px; color: #94a3b8; font-size: 0.9rem; border-top: 1px solid rgba(255,255,255,0.08); }
+        footer a { margin: 0 8px; display: inline-block; padding: 6px 0; }
+    </style>
+</head>
+<body>
+    <div class="topo"><a href="/">← Voltar ao Lab Kids</a></div>
+    <main>
+        <div class="cabeca">
+            <img src="<%= recurso.icon %>" alt="" width="84" height="84">
+            <div>
+                <span class="selo">RECURSO EXTERNO</span>
+                <h1><%= recurso.name %></h1>
+                <div class="meta">Dono: <strong><%= recurso.owner %></strong> · <%= recurso.level %> · <%= recurso.subject %></div>
+            </div>
+        </div>
+
+        <p><%= recurso.shortDesc %> Esta página é um guia do professor escrito pelo Lab Kids. O jogo em si <strong>não está dentro do Lab Kids</strong>: o botão abaixo abre o endereço oficial do dono em uma nova aba.</p>
+
+        <% if (recurso.aviso) { %>
+        <div class="aviso">⚠️ <%= recurso.aviso %></div>
+        <% } %>
+
+        <div class="botoes">
+            <% recurso.mainButtons.forEach(function(b) { %>
+            <a class="btn" href="<%= b.url %>" target="_blank" rel="noopener noreferrer"><%= b.label %> ↗</a>
+            <% }); %>
+        </div>
+        <% if (recurso.otherButtons && recurso.otherButtons.length) { %>
+        <p class="meta">Outros jogos da série no site oficial:</p>
+        <div class="botoes">
+            <% recurso.otherButtons.forEach(function(b) { %>
+            <a class="btn sec" href="<%= b.url %>" target="_blank" rel="noopener noreferrer"><%= b.label %> ↗</a>
+            <% }); %>
+        </div>
+        <% } %>
+
+        <h2>🎯 Objetivo pedagógico</h2>
+        <p><%= recurso.objetivo %></p>
+
+        <h2>🏫 Como usar em sala</h2>
+        <ul><% recurso.comoUsar.forEach(function(t) { %><li><%= t %></li><% }); %></ul>
+
+        <h2>📋 Passo a passo</h2>
+        <ol><% recurso.passoAPasso.forEach(function(t) { %><li><%= t %></li><% }); %></ol>
+
+        <h2>🛡️ Cuidados</h2>
+        <ul><% recurso.cuidados.forEach(function(t) { %><li><%= t %></li><% }); %></ul>
+
+        <h2>📚 Habilidades da BNCC relacionadas</h2>
+        <p>
+            <% recurso.bncc.forEach(function(c) { %><a href="/guia-bncc/<%= c %>" style="margin-right: 10px;"><strong><%= c %></strong></a><% }); %>
+        </p>
+
+        <div class="credito">
+            <strong>Crédito:</strong> <%= recurso.name %> é um recurso de <strong><%= recurso.owner %></strong>, acessado no site ou loja oficial do dono. As marcas e os jogos pertencem aos seus donos e são apenas indicados pelo professor como recurso pedagógico; o Lab Kids não copia nem incorpora esse conteúdo. Veja a página de <a href="/creditos-e-licencas">créditos e licenças</a>.
+        </div>
+    </main>
+    <footer>
+        <a href="/">Início</a><a href="/sobre">Sobre</a><a href="/guia-bncc">Guia BNCC</a><a href="/creditos-e-licencas">Créditos e licenças</a><a href="/privacidade">Privacidade</a><a href="/termos">Termos</a><a href="/cookies">Cookies</a>
+    </footer>
+</body>
+</html>
