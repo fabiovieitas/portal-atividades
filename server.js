@@ -798,15 +798,25 @@ app.get('/', async (req, res) => {
     activities = await dbHelper.getActivities({ level: '1-5' });
   }
 
-  const ARCHIVED_THIRD_PARTY_SLUGS = [
-    'pou-online', 'akinator', 'gartic',
-    'brincando-com-arie-1', 'brincando-com-arie-2', 'brincando-com-arie-3',
-    'arie-colorir', 'chapeuzinho-enigma', 'capitao-alberto-farao',
-    'caca-palavras-temas', 'tabuada-chao-e-lava'
-  ];
+  // Jogos de terceiros: não ficam hospedados no site; viram link externo oficial.
+  const EXTERNAL_RESOURCE_URLS = {
+    'pou-online': 'https://play.google.com/store/apps/details?id=me.pou.app&hl=pt-br',
+    'akinator': 'https://pt.akinator.com',
+    'gartic': 'https://gartic.io',
+    'brincando-com-arie-1': 'https://arietoy.com.br/jogo/brincando-com-arie-1',
+    'brincando-com-arie-2': 'https://arietoy.com.br/jogo/brincando-com-arie-2',
+    'brincando-com-arie-3': 'https://arietoy.com.br/jogo/brincando-com-arie-3',
+    'arie-colorir': 'https://arietoy.com.br/jogo/arie-colorir'
+  };
+  const HIDDEN_SLUGS = ['chapeuzinho-enigma', 'capitao-alberto-farao', 'caca-palavras-temas', 'tabuada-chao-e-lava'];
+  const toExternalActivity = (a) => {
+    const u = (a && a.activity_url ? String(a.activity_url) : '').toLowerCase();
+    const slug = Object.keys(EXTERNAL_RESOURCE_URLS).find(s => u.includes(s));
+    return slug ? { ...a, activity_url: EXTERNAL_RESOURCE_URLS[slug], is_external: true } : a;
+  };
   const isArchivedActivity = (a) => {
     const u = (a && a.activity_url ? String(a.activity_url) : '').toLowerCase();
-    return ARCHIVED_THIRD_PARTY_SLUGS.some(s => u.includes(s));
+    return HIDDEN_SLUGS.some(s => u.includes(s));
   };
   const isAuthorialActivity = (a) => {
     const u = (a && a.activity_url ? String(a.activity_url) : '').toLowerCase();
@@ -814,7 +824,7 @@ app.get('/', async (req, res) => {
   };
 
   activities = (activities || [])
-    .filter(a => !isArchivedActivity(a))
+    .filter(a => !isArchivedActivity(a)).map(toExternalActivity)
     .sort((a, b) => (isAuthorialActivity(b) ? 1 : 0) - (isAuthorialActivity(a) ? 1 : 0));
 
   const teacher = await getTeacher(req);
@@ -830,7 +840,7 @@ app.get('/', async (req, res) => {
   const { categories, subjects } = await dbHelper.getCategoriesAndSubjects();
   const projects = await dbHelper.getProjects(12);
   const showcaseActivities = ((await dbHelper.getActivities({})) || [])
-    .filter(a => !isArchivedActivity(a))
+    .filter(a => !isArchivedActivity(a)).map(toExternalActivity)
     .sort((a, b) => (isAuthorialActivity(b) ? 1 : 0) - (isAuthorialActivity(a) ? 1 : 0));
   const simuladosSetting = await dbHelper.getSetting('simulados_enabled', 'false');
   const defaultSims = JSON.stringify([
@@ -990,6 +1000,18 @@ app.get('/api/search-suggest', async (req, res) => {
 });
 
 // Presentation routes for new top-demand games
+// Rotas antigas de jogos de terceiros redirecionam ao site oficial
+app.get('/atividades/:slug', (req, res, next) => {
+  const dest = {
+    'pou-online': 'https://play.google.com/store/apps/details?id=me.pou.app&hl=pt-br',
+    'akinator': 'https://pt.akinator.com', 'gartic': 'https://gartic.io',
+    'brincando-com-arie-1': 'https://arietoy.com.br/jogo/brincando-com-arie-1',
+    'brincando-com-arie-2': 'https://arietoy.com.br/jogo/brincando-com-arie-2',
+    'brincando-com-arie-3': 'https://arietoy.com.br/jogo/brincando-com-arie-3',
+    'arie-colorir': 'https://arietoy.com.br/jogo/arie-colorir'
+  }[req.params.slug];
+  return dest ? res.redirect(301, dest) : next();
+});
 app.get('/atividades/level-up', (req, res) => res.render('levelup_presentation'));
 app.get('/atividades/fabrica-de-silabas', (req, res) => res.render('fabrica_silabas_presentation'));
 app.get('/atividades/segue-o-ritmo', (req, res) => res.render('segue_o_ritmo_presentation', { adsensePubId: process.env.ADSENSE_PUB_ID || 'ca-pub-4730100335805531' }));

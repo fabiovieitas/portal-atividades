@@ -606,11 +606,11 @@
                 %>
                 <% if (showcaseList && showcaseList.length > 0) { %>
                     <% showcaseList.forEach(act => {
-                        const showcaseUrl = (act.activity_url && act.activity_url.startsWith('/'))
+                        const showcaseUrl = (act.activity_url && /^(\/|https?:\/\/)/.test(act.activity_url))
                             ? act.activity_url
                             : ('/atividade/' + act.id);
                     %>
-                        <a href="<%= showcaseUrl %>" class="showcase-item" onclick="handleActivityLaunch(event, <%= act.id %>, '<%= act.activity_url || '' %>')">
+                        <a href="<%= showcaseUrl %>" <%- act.is_external ? 'target="_blank" rel="noopener noreferrer"' : '' %> class="showcase-item" onclick="handleActivityLaunch(event, <%= act.id %>, '<%= act.activity_url || '' %>')">
                             <div class="showcase-icon-box">
                                 <img src="<%= act.icon_url || '/img/default-icon.png' %>" alt="<%= act.title %>" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3662/3662817.png'">
                             </div>
@@ -957,11 +957,11 @@
                                         </div>
 
                                         <%
-                                            const targetActUrl = (activity.activity_url && activity.activity_url.startsWith('/'))
+                                            const targetActUrl = (activity.activity_url && /^(\/|https?:\/\/)/.test(activity.activity_url))
                                                 ? activity.activity_url
                                                 : ('/atividade/' + activity.id);
                                         %>
-                                        <a href="<%= targetActUrl %>" class="card-link"
+                                        <a href="<%= targetActUrl %>" <%- activity.is_external ? 'target="_blank" rel="noopener noreferrer"' : '' %> class="card-link"
                                             onclick="handleActivityLaunch(event, <%= activity.id %>, '<%= activity.activity_url || '' %>')">
                                             <div class="card-icon">
                                                 <img src="<%= activity.icon_url || '/img/default-icon.png' %>" alt="<%= activity.title %>" loading="lazy" decoding="async" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3662/3662817.png'">
@@ -988,7 +988,7 @@
                                         </div>
                                         <div class="card-footer">
                                             <div class="mission-actions">
-                                                <a href="<%= targetActUrl %>" class="btn-play" onclick="handleActivityLaunch(event, <%= activity.id %>, '<%= activity.activity_url || '' %>')">INICIAR MISSÃO 🎮</a>
+                                                <a href="<%= targetActUrl %>" <%- activity.is_external ? 'target="_blank" rel="noopener noreferrer"' : '' %> class="btn-play" onclick="handleActivityLaunch(event, <%= activity.id %>, '<%= activity.activity_url || '' %>')">INICIAR MISSÃO 🎮</a>
                                                 <% if (typeof teacher !== 'undefined' && teacher) { %>
                                                     <button onclick="toggleFavorite('<%= activity.id %>', this)" class="btn-fav <%= activity.is_favorite ? 'active' : '' %>" title="Favoritar">❤️</button>
                                                     <button onclick="generateQR('<%= activity.id %>', '<%= activity.title %>', '<%= teacher.id %>')" class="btn-qr" title="Gerar QR">📱</button>
